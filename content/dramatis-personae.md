@@ -2,6 +2,6 @@
 
 *Add your player characters here.*
 
-## Notable NPCs
+## Colleagues at FBI's Phoenix field office
 
 *Add NPCs here.*
