@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dramatis Personae — Phoenix FBI - Delta Green</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -80,9 +80,11 @@
       return fields;
     }
 
+    // "Name (age), title". The age may be a number or a phrase such as
+    // "early 30s". When it is empty, the brackets are left out.
     function buildHeading(row) {
-      var age = row.age ? row.age : 'age unknown';
-      var h = row.name + ' (' + age + ')';
+      var h = row.name;
+      if (row.age) h += ' (' + row.age + ')';
       if (row.title) h += ', ' + row.title;
       return h;
     }
@@ -99,15 +101,24 @@
       entry.className = 'person-entry';
       entry.id = nameToId(row.name);
 
-      // Thumbnail
+      // Thumbnail: a small picture beside the text. Clicking it opens the
+      // full picture in a new tab. People without a picture get an empty box,
+      // so that every text block starts at the same distance from the edge.
       var thumb = document.createElement('div');
       thumb.className = 'person-thumb';
       if (row.portrait) {
+        var link = document.createElement('a');
+        link.href = row.portrait;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.title = 'Open the picture of ' + row.name;
         var img = document.createElement('img');
         img.src = row.portrait;
         img.alt = row.name;
-        img.onerror = function () { this.style.visibility = 'hidden'; };
-        thumb.appendChild(img);
+        img.loading = 'lazy';
+        img.onerror = function () { link.style.display = 'none'; };
+        link.appendChild(img);
+        thumb.appendChild(link);
       }
       entry.appendChild(thumb);
 
@@ -129,35 +140,76 @@
       return entry;
     }
 
-    function renderSection(title, rows, container) {
-      if (rows.length === 0) return;
-      var h3 = document.createElement('h3');
-      h3.textContent = title;
-      container.appendChild(h3);
+    // Which fold-out a person belongs to. It comes from the "group" column
+    // of the CSV file. A row without a group falls back on its type.
+    function groupOf(row) {
+      if (row.group) return row.group;
+      return row.type === 'player character' ? 'Agents' : 'Other';
+    }
+
+    // One fold-out: a title bar that opens and closes the list of people
+    // beneath it. It starts closed.
+    function renderGroup(title, rows) {
+      var group = document.createElement('details');
+      group.className = 'person-group';
+      group.id = 'group-' + nameToId(title);
+
+      var bar = document.createElement('summary');
+      var label = document.createElement('span');
+      label.className = 'group-title';
+      label.textContent = title;
+      bar.appendChild(label);
+      var count = document.createElement('span');
+      count.className = 'group-count';
+      count.textContent = rows.length;
+      bar.appendChild(count);
+      group.appendChild(bar);
+
+      var body = document.createElement('div');
+      body.className = 'person-group-body';
       rows.forEach(function (row) {
-        container.appendChild(renderPerson(row));
+        body.appendChild(renderPerson(row));
       });
+      group.appendChild(body);
+      return group;
+    }
+
+    // A link such as dramatis-personae.html#troy-hendricks (the search page
+    // makes these) opens the fold-out that person is in and scrolls to them.
+    function showLinkedPerson() {
+      var id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id) return;
+      var target = document.getElementById(id);
+      if (!target) return;
+      var group = target.closest('details');
+      if (group) group.open = true;
+      var top = target.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: top, behavior: 'smooth' });
     }
 
     fetch(CSV_URL)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (text) {
         var rows = parseCSV(text);
-        var pcs  = rows.filter(function (r) { return r.type === 'player character'; });
-        var npcs = rows.filter(function (r) { return r.type === 'NPC'; });
+
+        // Sort the people into groups, keeping the order in which the
+        // groups first appear in the file.
+        var order = [];
+        var members = {};
+        rows.forEach(function (row) {
+          var name = groupOf(row);
+          if (!members[name]) { members[name] = []; order.push(name); }
+          members[name].push(row);
+        });
+
         var container = document.getElementById('dp-container');
         container.innerHTML = '';
-        renderSection('Agents', pcs, container);
-        renderSection("Colleagues at FBI's Phoenix field office", npcs, container);
+        order.forEach(function (name) {
+          container.appendChild(renderGroup(name, members[name]));
+        });
 
-        var hash = window.location.hash;
-        if (hash) {
-          var target = document.querySelector(hash);
-          if (target) {
-            var top = target.getBoundingClientRect().top + window.scrollY - 70;
-            window.scrollTo({ top: top, behavior: 'smooth' });
-          }
-        }
+        showLinkedPerson();
+        window.addEventListener('hashchange', showLinkedPerson);
       })
       .catch(function () {
         document.getElementById('dp-container').innerHTML =
