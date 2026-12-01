@@ -641,7 +641,7 @@ function openEdgeModal(sourceId, targetId, existingEdge) {
     '<div class="color-palette" id="e-color-palette"></div></div>',
   ].join('');
 
-  openModal(existingEdge ? 'Rediger edge' : 'Forbind noder', html).then(function(result) {
+  openModal(existingEdge ? 'Rediger edge' : 'Forbind nodes', html).then(function(result) {
     if (!result) return;
     var label = document.getElementById('e-label').value.trim();
     if (!label) { toast('En edge skal have en tekst.'); return; }
