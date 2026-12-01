@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transkription | Phoenix FBI - Violent Crime Squad</title>
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+
+  <div id="header">
+    <h1>Phoenix FBI - Violent Crime Squad</h1>
+    <span class="subtitle">En investigativ kampagne i Arizona i 1997</span>
+  </div>
+
+  <div id="page">
+    <div id="sidebar">
+      <nav>
+        <ul>
+          <li><a href="index.html">Forside</a></li>
+          <li><a href="dramatis-personae.html">Persongalleri</a></li>
+          <li><a href="session-logs.html" class="active">Sessions</a></li>
+          <li><a href="handouts.html">Handouts</a></li>
+          <li><a href="locations.html">Steder</a></li>
+          <li><a href="objects.html">Genstande</a></li>
+          <li><a href="maps.html">Kort</a></li>
+          <li><a href="sourcebooks.html">Sourcebooks</a></li>
+          <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
+          <li><a href="miscellaneous.html">Diverse</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
+        </ul>
+      </nav>
+      <hr class="sidebar-divider">
+      <div id="search-box">
+        <input type="text" id="search-input" placeholder="Søg…" autocomplete="off">
+        <div id="search-dropdown" class="search-dropdown"></div>
+      </div>
+    </div>
+
+    <div id="content">
+      <h2>Indlæser…</h2>
+      <div id="log-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
+  <script src="autolink.js?v=1"></script>
+  <script src="search.js?v=4"></script>
+  <script>
+    /* The transcriptions of one session, chosen with ?session=01.
+
+       Every file in assets/session_logs/transcripts/ whose name starts with
+       the session's number and an underscore belongs to the session
+       ("01_1_...", "01_2_..."). They are shown in the order of their names,
+       each as a fold-out that starts closed. A session with only one
+       transcription shows it open.
+
+       A file starts with a short header between two --- lines:
+         title: the name on the fold-out
+         note:  one line shown at the top of the text (optional)
+
+       In the text, each turn starts with a line such as
+         **[00:47:53] GM:** ...
+       The time is drawn small and grey, the speaker in bold. */
+    var REPO   = 'Medesen/delta-green-phoenix-fbi';
+    var RAW    = 'https://raw.githubusercontent.com/' + REPO + '/main/';
+    var API    = 'https://api.github.com/repos/' + REPO + '/contents/';
+    var FOLDER = 'assets/session_logs/transcripts';
+
+    function parseFrontmatter(text) {
+      var match = text.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/);
+      if (!match) return { meta: {}, body: text };
+      var meta = {};
+      match[1].split(/\r?\n/).forEach(function (line) {
+        var i = line.indexOf(':');
+        if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+      });
+      return { meta: meta, body: text.slice(match[0].length).trim() };
+    }
+
+    // "[00:47:53] GM:" at the start of a turn: the time small, the name bold.
+    function dressTurns(root) {
+      root.querySelectorAll('strong').forEach(function (el) {
+        var m = /^\[(\d{1,2}:\d{2}:\d{2})\]\s*(.+)$/.exec(el.textContent);
+        if (!m) return;
+        el.textContent = '';
+        el.className = 'turn no-autolink';
+        var time = document.createElement('span');
+        time.className = 'turn-time';
+        time.textContent = m[1];
+        var who = document.createElement('span');
+        who.className = 'turn-who';
+        who.textContent = m[2];
+        el.appendChild(time);
+        el.appendChild(who);
+      });
+    }
+
+    function renderTranscript(parsed, fileName, open) {
+      var group = document.createElement('details');
+      group.className = 'person-group transcript';
+      group.open = open;
+      var bar = document.createElement('summary');
+      var label = document.createElement('span');
+      label.className = 'group-title';
+      label.textContent = parsed.meta.title || fileName.replace(/\.md$/, '');
+      bar.appendChild(label);
+      group.appendChild(bar);
+
+      var body = document.createElement('div');
+      body.className = 'person-group-body';
+      if (parsed.meta.note) {
+        var note = document.createElement('p');
+        note.className = 'transcript-note';
+        note.textContent = parsed.meta.note;
+        body.appendChild(note);
+      }
+      var text = document.createElement('div');
+      text.innerHTML = marked.parse(parsed.body);
+      dressTurns(text);
+      body.appendChild(text);
+      group.appendChild(body);
+      if (window.autolink) window.autolink(text, '');
+      return group;
+    }
+
+    var params  = new URLSearchParams(window.location.search);
+    var session = (params.get('session') || '').replace(/[^0-9]/g, '');
+    var h2      = document.querySelector('#content h2');
+    var holder  = document.getElementById('log-body');
+
+    function fail(text) {
+      holder.innerHTML = '';
+      var p = document.createElement('p');
+      p.style.color = '#888';
+      p.textContent = text;
+      holder.appendChild(p);
+    }
+
+    if (!session) {
+      h2.textContent = 'Ingen session valgt';
+      fail('Linket peger ikke på nogen session.');
+    } else {
+      var title = 'Session ' + session + ': Transkription';
+      h2.textContent = title;
+      document.title = title + ' | Phoenix FBI - Violent Crime Squad';
+      holder.innerHTML = '<p>Indlæser…</p>';
+
+      fetch(API + FOLDER)
+        .then(function (r) {
+          if (r.status === 404) return [];
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        })
+        .then(function (files) {
+          var mine = files
+            .map(function (f) { return f.name; })
+            .filter(function (n) { return n.endsWith('.md') && n.indexOf(session + '_') === 0; })
+            .sort();
+          if (mine.length === 0) { fail('Der er ingen transkription af denne session endnu.'); return; }
+          return Promise.all(mine.map(function (name) {
+            return fetch(RAW + FOLDER + '/' + encodeURIComponent(name))
+              .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+              .then(function (text) { return { name: name, parsed: parseFrontmatter(text) }; });
+          })).then(function (all) {
+            holder.innerHTML = '';
+            if (all.length > 1) {
+              var intro = document.createElement('p');
+              intro.className = 'transcript-note';
+              intro.textContent = 'Sessionen har ' + all.length + ' transkriptioner. Læs kun din egen og den fælles.';
+              holder.appendChild(intro);
+            }
+            all.forEach(function (t) {
+              holder.appendChild(renderTranscript(t.parsed, t.name, all.length === 1));
+            });
+          });
+        })
+        .catch(function () {
+          fail('Transkriptionen kunne ikke hentes. Prøv at genindlæse siden.');
+        });
+    }
+  </script>
+
+</body>
+</html>

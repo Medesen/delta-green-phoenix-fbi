@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sessions | Phoenix FBI - Violent Crime Squad</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -45,41 +45,88 @@
 
   <script src="search.js?v=4"></script>
   <script>
+    /* The list of sessions. Each session is a fold-out with two items:
+         Referat         the summary, a file in assets/session_logs/
+         Transkription   the transcriptions, files in assets/session_logs/transcripts/
+       A transcription belongs to a session when its file name starts with the
+       session's number: 01_1_..., 01_2_... belong to session 01. */
     var REPO   = 'Medesen/delta-green-phoenix-fbi';
+    var API    = 'https://api.github.com/repos/' + REPO + '/contents/';
     var FOLDER = 'assets/session_logs';
 
+    // "01_session_log_2026-11-28.md" -> number "01" and the label on the fold-out.
     function parseFilename(name) {
       var m = name.match(/^(\d+)_session_log_(\d{4})-(\d{2})-(\d{2})\.md$/);
-      if (!m) return name.replace('.md', '');
-      return 'Session ' + ('0' + parseInt(m[1])).slice(-2) + ' (' + m[2] + '-' + m[3] + '-' + m[4] + ')';
+      if (!m) return { number: '', label: name.replace('.md', '') };
+      var number = ('0' + parseInt(m[1])).slice(-2);
+      return { number: number, label: 'Session ' + number + ' (' + m[2] + '-' + m[3] + '-' + m[4] + ')' };
     }
 
-    function showList(files) {
+    function item(text, href) {
+      var li = document.createElement('li');
+      var a  = document.createElement('a');
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = text;
+      li.appendChild(a);
+      return li;
+    }
+
+    // transcripts: the file names in the transcripts folder, or null when the
+    // folder could not be listed. In that case the item is shown anyway.
+    function showList(files, transcripts) {
       var listDiv = document.getElementById('log-list');
       if (files.length === 0) {
         listDiv.innerHTML = '<p>Der er ingen sessions endnu.</p>';
         return;
       }
       var sorted = files.slice().sort(function (a, b) { return b.name.localeCompare(a.name); });
-      var ul = document.createElement('ul');
-      ul.className = 'file-list';
-      sorted.forEach(function (file) {
-        var li = document.createElement('li');
-        var a  = document.createElement('a');
-        a.href   = 'session-log.html?log=' + encodeURIComponent(file.name);
-        a.target = '_blank';
-        a.rel    = 'noopener';
-        a.textContent = parseFilename(file.name);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
       listDiv.innerHTML = '';
-      listDiv.appendChild(ul);
+      sorted.forEach(function (file) {
+        var info = parseFilename(file.name);
+
+        var group = document.createElement('details');
+        group.className = 'person-group';
+        var bar = document.createElement('summary');
+        var label = document.createElement('span');
+        label.className = 'group-title';
+        label.textContent = info.label;
+        bar.appendChild(label);
+        group.appendChild(bar);
+
+        var body = document.createElement('div');
+        body.className = 'person-group-body';
+        var ul = document.createElement('ul');
+        ul.className = 'file-list';
+        ul.appendChild(item('Referat', 'session-log.html?log=' + encodeURIComponent(file.name)));
+        var has = transcripts === null || transcripts.some(function (n) {
+          return info.number && n.indexOf(info.number + '_') === 0;
+        });
+        if (has) ul.appendChild(item('Transkription', 'session-transcripts.html?session=' + encodeURIComponent(info.number)));
+        body.appendChild(ul);
+        group.appendChild(body);
+        listDiv.appendChild(group);
+      });
     }
 
-    fetch('https://api.github.com/repos/' + REPO + '/contents/' + FOLDER)
+    var sessions = fetch(API + FOLDER)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (files) { showList(files.filter(function (f) { return f.name.endsWith('.md'); })); })
+      .then(function (files) { return files.filter(function (f) { return f.type === 'file' && f.name.endsWith('.md'); }); });
+
+    var transcripts = fetch(API + FOLDER + '/transcripts')
+      .then(function (r) {
+        if (r.status === 404) return [];          // no transcriptions at all yet
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      })
+      .then(function (files) {
+        return files.filter(function (f) { return f.name.endsWith('.md'); }).map(function (f) { return f.name; });
+      })
+      .catch(function () { return null; });
+
+    Promise.all([sessions, transcripts])
+      .then(function (r) { showList(r[0], r[1]); })
       .catch(function () {
         document.getElementById('log-list').innerHTML =
           '<p style="color:#888">Listen over sessions kunne ikke hentes. Prøv at genindlæse siden.</p>';

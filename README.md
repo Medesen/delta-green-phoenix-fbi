@@ -23,12 +23,22 @@ Everyone on the Dramatis Personae page comes from one file: `assets/dramatis_per
 
 ## Session logs
 
-Each session is one Markdown file in `assets/session_logs/`. The Session Logs page lists every `.md` file it finds there.
+Each session is one Markdown file in `assets/session_logs/`. The Sessions page shows every `.md` file it finds there as a fold-out, with two items inside: "Referat", which opens the summary, and "Transkription", which opens the session's transcriptions.
 
-- The file name sets the entry in the list: `01_session_log_2026-11-28.md` is shown as session 1, played on 28 November 2026.
+- The file name sets the name on the fold-out: `01_session_log_2026-11-28.md` is shown as "Session 01 (2026-11-28)".
 - The file starts with a short header block between two `---` lines. `title` becomes the heading of the page. `tags` are what the search box finds, for example `#session_1`.
 - Pictures used in a log go in `assets/session_logs/images/`. Portraits are shared with the Dramatis Personae page and stay in `assets/portraits/`.
 - A picture is written as an HTML tag, with `class="log-portrait"` for a small portrait or `class="log-map"` for a full-width map. Tables and quoted speech (lines starting with `>`) are styled automatically.
+
+### Transcriptions
+
+A session's transcriptions are Markdown files in `assets/session_logs/transcripts/`. A file belongs to a session when its name starts with the session's number and an underscore: `01_1_sean-doyle.md`, `01_2_roberta-benally.md` and `01_3_faelles.md` all belong to session 01. They are shown in the order of their names, each as a fold-out that starts closed. A session with one transcription shows it open. "Transkription" only appears on the Sessions page when the session has at least one file.
+
+- Each file starts with a header block between two `---` lines: `title` is the name on the fold-out, and `note` is one line shown above the text.
+- Each turn at the table starts with a line such as `**[00:47:53] GM:** ...`. The page draws the time small and grey.
+- A session can have one transcription for each player, covering scenes that player had alone, and one for both. The players know to read only their own and the shared one.
+- The site is public, so the transcriptions on it name no real people. The players' first names are replaced (the speaker becomes the character, "Sean" or "Roberta"; other mentions become "Seans spiller" or "Robertas spiller"), and private asides are replaced by a marker.
+- The transcriptions are not in the search index.
 
 ## Steder, Genstande and Alfabetsuppe
 

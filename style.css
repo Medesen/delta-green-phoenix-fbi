@@ -679,3 +679,29 @@ body {
   color: #666;
   font-size: 0.72rem;
 }
+
+/* ── Transcriptions ── */
+/* A turn at the table starts with the time and the speaker. */
+#log-body .turn-time {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.72rem;
+  font-weight: normal;
+  color: #6b7c63;
+  margin-right: 8px;
+}
+
+#log-body .turn-who {
+  color: #c8d8c0;
+}
+
+/* A line of explanation above a transcription. */
+#log-body .transcript-note {
+  font-size: 0.85rem;
+  color: #8a8a80;
+  font-style: italic;
+}
+
+/* The two items inside a session's fold-out. */
+#log-list .person-group-body .file-list {
+  margin-bottom: 12px;
+}
