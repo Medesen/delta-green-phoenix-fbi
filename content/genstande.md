@@ -65,11 +65,9 @@ Det var over radioen, at kontorets natoperatør fik fat i agenterne på vej ud t
 
 <a href="assets/objects/motorola-bravo-express.jpg" target="_blank" rel="noopener"><img class="entry-picture" src="assets/objects/motorola-bravo-express.jpg" alt="Personsøger: Motorola Bravo Express"></a>
 
-<a href="assets/objects/motorola-microtac.jpg" target="_blank" rel="noopener"><img class="entry-picture narrow" src="assets/objects/motorola-microtac.jpg" alt="Mobiltelefon: Motorola MicroTAC"></a>
-
 Personsøgeren er reserven, når radioen ikke rækker. Kontoret sender et tal, og agenten finder en telefon: »911« betyder, at det haster. Mønttelefoner er der overalt.
 
-Mobiltelefoner findes, men de er store, kan kun bruges til at tale i, og det er ikke alle agenter, der har en.
+Mobiltelefoner findes, men de er store, kan kun bruges til at tale i, og de fleste agenter har ikke en (selvom antallet vokser eksplosivt de kommende år).
 
 <p class="entry-credit">Foto af personsøgeren: Jakez, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Motorola_Bravo_Express.JPG">Wikimedia Commons</a>. Billedet er beskåret.</p>
 
