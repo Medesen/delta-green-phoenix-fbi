@@ -3,95 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Session | Phoenix FBI - Violent Crime Squad</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <title>Sessions | Phoenix FBI - Violent Crime Squad</title>
+  <script>
+    /* An old address. A summary is now shown on session-logs.html,
+       and this page only sends the reader on to the right place there. */
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      // ?log=01_session_log_2026-11-28.md -> session 01
+      var m = /^(\d+)_/.exec(p.get('log') || '');
+      var number = m ? ('0' + parseInt(m[1], 10)).slice(-2) : '';
+      window.location.replace('session-logs.html' + (number ? '?session=' + number + '&view=referat' : ''));
+    })();
+  </script>
 </head>
 <body>
-
-  <div id="header">
-    <h1>Phoenix FBI - Violent Crime Squad</h1>
-    <span class="subtitle">En investigativ kampagne i Arizona i 1997</span>
-  </div>
-
-  <div id="page">
-    <div id="sidebar">
-      <nav>
-        <ul>
-          <li><a href="index.html">Forside</a></li>
-          <li><a href="dramatis-personae.html">Persongalleri</a></li>
-          <li><a href="session-logs.html" class="active">Sessions</a></li>
-          <li><a href="handouts.html">Handouts</a></li>
-          <li><a href="locations.html">Steder</a></li>
-          <li><a href="objects.html">Genstande</a></li>
-          <li><a href="maps.html">Kort</a></li>
-          <li><a href="sourcebooks.html">Sourcebooks</a></li>
-          <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
-          <li><a href="miscellaneous.html">Diverse</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
-        </ul>
-      </nav>
-      <hr class="sidebar-divider">
-      <div id="search-box">
-        <input type="text" id="search-input" placeholder="Søg…" autocomplete="off">
-        <div id="search-dropdown" class="search-dropdown"></div>
-      </div>
-    </div>
-
-    <div id="content">
-      <h2>Indlæser…</h2>
-      <div id="log-body"></div>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
-  <script src="autolink.js?v=1"></script>
-  <script src="search.js?v=4"></script>
-  <script>
-    var REPO = 'Medesen/delta-green-phoenix-fbi';
-    var RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';
-
-    function parseFrontmatter(text) {
-      var match = text.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/);
-      if (!match) return { meta: {}, body: text };
-      var meta = {};
-      match[1].split(/\r?\n/).forEach(function (line) {
-        var i = line.indexOf(':');
-        if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-      });
-      return { meta: meta, body: text.slice(match[0].length).trim() };
-    }
-
-    var params = new URLSearchParams(window.location.search);
-    var log    = params.get('log');
-    var h2     = document.querySelector('#content h2');
-    var body   = document.getElementById('log-body');
-
-    if (!log) {
-      h2.textContent = 'Ingen session valgt';
-      body.innerHTML = '<p style="color:#888">Linket peger ikke på nogen session.</p>';
-    } else {
-      fetch(RAW + 'assets/session_logs/' + encodeURIComponent(log))
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-        .then(function (text) {
-          var parsed = parseFrontmatter(text);
-          var title  = parsed.meta.title || log.replace(/\.md$/, '');
-          document.title = title + ' | Phoenix FBI - Violent Crime Squad';
-          h2.textContent  = title;
-          body.innerHTML  = marked.parse(parsed.body);
-
-          // The session's tags, in a row under the title.
-          var tags = window.renderTagList ? window.renderTagList(parsed.meta.tags) : null;
-          if (tags) body.insertBefore(tags, body.firstChild);
-
-          // Names with an entry of their own become links to it.
-          if (window.autolink) window.autolink(body, '');
-        })
-        .catch(function () {
-          h2.textContent = 'Fejl';
-          body.innerHTML = '<p style="color:#888">Sessionen kunne ikke hentes. Prøv at genindlæse siden.</p>';
-        });
-    }
-  </script>
-
+  <p><a href="session-logs.html">Sessions</a></p>
 </body>
 </html>

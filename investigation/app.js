@@ -482,6 +482,8 @@ function initRefField(inputId, dropdownId, clearId, initialValue, onChange) {
     var q = query.toLowerCase();
     var groups = {};
     searchIndex.items.forEach(function(item) {
+      // A stretch of a transcription is a search result, not something to link a node to.
+      if (item.type === 'transcript') return;
       if (!q || item.title.toLowerCase().indexOf(q) >= 0) {
         var g = item.type;
         if (!groups[g]) groups[g] = [];

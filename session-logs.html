@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sessions | Phoenix FBI - Violent Crime Squad</title>
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -38,21 +38,74 @@
     </div>
 
     <div id="content">
+      <div id="log-back" hidden><a id="back-link" class="in-page" href="session-logs.html">← Tilbage</a></div>
       <h2>Sessions</h2>
       <div id="log-list"><p>Indlæser…</p></div>
+      <div id="log-body" hidden></div>
     </div>
   </div>
 
-  <script src="search.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
+  <script src="autolink.js?v=1"></script>
+  <script src="search.js?v=5"></script>
   <script>
-    /* The list of sessions. Each session is a fold-out with two items:
-         Referat         the summary, a file in assets/session_logs/
-         Transkription   the transcriptions, files in assets/session_logs/transcripts/
-       A transcription belongs to a session when its file name starts with the
-       session's number: 01_1_..., 01_2_... belong to session 01. */
-    var REPO   = 'Medesen/delta-green-phoenix-fbi';
-    var API    = 'https://api.github.com/repos/' + REPO + '/contents/';
-    var FOLDER = 'assets/session_logs';
+    /* Sessions: the list of sessions, and what a session holds.
+
+       The page has three views, and the address says which one is shown:
+
+         session-logs.html                                  the list
+         session-logs.html?session=01                       the list, session 01 unfolded
+         session-logs.html?session=01&view=referat          the summary of session 01
+         session-logs.html?session=01&view=transkription    its transcriptions
+             &part=faelles      which transcription to unfold
+             &t=01:15:15        the turn to show, by its time in the recording
+             &find=Hendricks    words to mark in the text (the search page adds this)
+
+       Moving between the views does not load a new page. "Tilbage" goes one
+       step back: from a summary or a transcription to the list, and from a
+       transcription that was opened from the summary back to the summary.
+
+       The files:
+         assets/session_logs/01_session_log_2026-11-28.md    the summary
+         assets/session_logs/transcripts/01_1_....md         the transcriptions;
+             a file belongs to the session whose number its name starts with.
+
+       A transcription starts with a short header between two --- lines:
+         title:  the name on the fold-out
+         note:   one line shown at the top of the text (optional)
+         shared: yes  for the transcription both players read. Links that
+                 give only a time lead to it, and the search covers it.
+       In its text, each turn starts with a line such as
+         **[00:47:53] GM:** ...
+
+       A summary can point into the transcriptions. In its text,
+         [[01:15:15]]        becomes a small arrow that opens the shared
+                             transcription at that time;
+         [[Sean 00:10:39]]   opens the transcription whose file name has
+                             "sean" after the numbers (01_1_sean-doyle.md). */
+    var REPO    = 'Medesen/delta-green-phoenix-fbi';
+    var RAW     = 'https://raw.githubusercontent.com/' + REPO + '/main/';
+    var API     = 'https://api.github.com/repos/' + REPO + '/contents/';
+    var FOLDER  = 'assets/session_logs';
+    var TFOLDER = FOLDER + '/transcripts';
+    var SITE    = 'Phoenix FBI - Violent Crime Squad';
+
+    var h2     = document.querySelector('#content h2');
+    var listEl = document.getElementById('log-list');
+    var bodyEl = document.getElementById('log-body');
+    var backEl = document.getElementById('log-back');
+    var backA  = document.getElementById('back-link');
+
+    function parseFrontmatter(text) {
+      var match = text.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n?/);
+      if (!match) return { meta: {}, body: text };
+      var meta = {};
+      match[1].split(/\r?\n/).forEach(function (line) {
+        var i = line.indexOf(':');
+        if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+      });
+      return { meta: meta, body: text.slice(match[0].length).trim() };
+    }
 
     // "01_session_log_2026-11-28.md" -> number "01" and the label on the fold-out.
     function parseFilename(name) {
@@ -62,36 +115,205 @@
       return { number: number, label: 'Session ' + number + ' (' + m[2] + '-' + m[3] + '-' + m[4] + ')' };
     }
 
-    function item(text, href) {
-      var li = document.createElement('li');
-      var a  = document.createElement('a');
-      a.href = href;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = text;
-      li.appendChild(a);
-      return li;
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // transcripts: the file names in the transcripts folder, or null when the
-    // folder could not be listed. In that case the item is shown anyway.
-    function showList(files, transcripts) {
-      var listDiv = document.getElementById('log-list');
-      if (files.length === 0) {
-        listDiv.innerHTML = '<p>Der er ingen sessions endnu.</p>';
+    function escapeRe(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // ── The address ─────────────────────────────────────────────────────────
+    function routeOf(search) {
+      var p = new URLSearchParams(search);
+      var view = p.get('view');
+      var t = p.get('t') || '';
+      return {
+        session: (p.get('session') || '').replace(/[^0-9]/g, ''),
+        view: (view === 'referat' || view === 'transkription') ? view : '',
+        part: (p.get('part') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''),
+        t: /^\d{1,2}:\d{2}:\d{2}$/.test(t) ? t : '',
+        find: (p.get('find') || '').trim()
+      };
+    }
+
+    function address(route) {
+      var p = new URLSearchParams();
+      ['session', 'view', 'part', 't', 'find'].forEach(function (key) {
+        if (route[key]) p.set(key, route[key]);
+      });
+      var q = p.toString().replace(/%3A/g, ':');
+      return 'session-logs.html' + (q ? '?' + q : '');
+    }
+
+    // ── The folders' content, asked for once ────────────────────────────────
+    // GitHub answers only 60 such questions an hour from one address. The
+    // answer is therefore kept in the browser for five minutes, and an old
+    // answer is used if GitHub says no.
+    var KEPT_KEY = 'session-listing-v1';
+    var KEPT_FOR = 5 * 60 * 1000;
+
+    function fetchListing() {
+      var kept = null;
+      try { kept = JSON.parse(window.localStorage.getItem(KEPT_KEY)); } catch (e) {}
+      var local = /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname);
+      if (kept && !local && Date.now() - kept.time < KEPT_FOR) return Promise.resolve(kept);
+
+      var logs = fetch(API + FOLDER)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (files) {
+          return files.filter(function (f) { return f.type === 'file' && f.name.endsWith('.md'); })
+                      .map(function (f) { return f.name; });
+        });
+      // null: the folder could not be listed. An empty list: no transcriptions yet.
+      var transcripts = fetch(API + TFOLDER)
+        .then(function (r) {
+          if (r.status === 404) return [];
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        })
+        .then(function (files) {
+          return files.filter(function (f) { return f.name.endsWith('.md'); }).map(function (f) { return f.name; });
+        })
+        .catch(function () { return null; });
+
+      return Promise.all([logs, transcripts]).then(function (r) {
+        var listing = { time: Date.now(), logs: r[0], transcripts: r[1] };
+        if (r[1] !== null) {
+          try { window.localStorage.setItem(KEPT_KEY, JSON.stringify(listing)); } catch (e) {}
+        }
+        return listing;
+      }).catch(function (err) {
+        if (kept) return kept;
+        throw err;
+      });
+    }
+
+    var sessions = [];        // newest first: { file, number, label }
+    var transcriptNames = []; // or null when the folder could not be listed
+
+    function sessionByNumber(number) {
+      for (var i = 0; i < sessions.length; i++) if (sessions[i].number === number) return sessions[i];
+      return null;
+    }
+
+    function transcriptsOf(number) {
+      if (transcriptNames === null) return null;
+      return transcriptNames.filter(function (n) { return n.indexOf(number + '_') === 0; }).sort();
+    }
+
+    // "01_1_sean-doyle.md" -> "sean-doyle". A link names a transcription by
+    // this key, or by its first word ("sean").
+    function partKey(name) {
+      return name.replace(/\.md$/, '').replace(/^\d+_(\d+_)?/, '').toLowerCase();
+    }
+
+    var texts = {};
+    function fetchText(path) {
+      if (!texts[path]) {
+        texts[path] = fetch(RAW + path)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+        texts[path].catch(function () { delete texts[path]; });
+      }
+      return texts[path];
+    }
+
+    // ── Moving between the views ────────────────────────────────────────────
+    // The page keeps track of how far down each view was scrolled, so that
+    // "Tilbage" returns to the same place.
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
+    function remember() {
+      var state = window.history.state || {};
+      state.y = window.scrollY;
+      try { window.history.replaceState(state, ''); } catch (e) {}
+    }
+    window.addEventListener('pagehide', remember);
+    var scrolled = null;
+    window.addEventListener('scroll', function () {
+      window.clearTimeout(scrolled);
+      scrolled = window.setTimeout(remember, 200);
+    });
+
+    function go(route) {
+      remember();
+      var from = routeOf(window.location.search).view || 'list';
+      window.history.pushState({ inPage: true, from: from }, '', address(route));
+      render(false);
+    }
+
+    function goBack() {
+      var state = window.history.state;
+      if (state && state.inPage) { window.history.back(); return; }
+      // The view was opened directly, from a search or a saved address.
+      go({ session: routeOf(window.location.search).session });
+    }
+
+    window.addEventListener('popstate', function () { render(true); });
+
+    // A link to one of the page's own views changes the view in place.
+    document.getElementById('content').addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest('a.in-page') : null;
+      if (!a) return;
+      e.preventDefault();
+      if (a === backA) goBack();
+      else go(routeOf(new URL(a.href, window.location.href).search));
+    });
+
+    function setHeading(text) {
+      h2.textContent = text;
+      document.title = text + ' | ' + SITE;
+    }
+
+    // The views made so far, by name ("referat:01"). Each is kept on the page
+    // and hidden while another is shown, so that going back is instant and
+    // lands at the same place.
+    //   { el: its element, title: the heading, parts: a transcription view's fold-outs }
+    var views = {};
+
+    function add(key, view) {
+      if (views[key]) views[key].el.remove();
+      views[key] = view;
+      bodyEl.appendChild(view.el);
+    }
+
+    function show(key) {
+      Object.keys(views).forEach(function (k) { views[k].el.hidden = (k !== key); });
+      listEl.hidden = true;
+      bodyEl.hidden = false;
+      backEl.hidden = false;
+      setHeading(views[key].title);
+      var state = window.history.state;
+      var toSummary = state && state.inPage && state.from === 'referat' && key.indexOf('transkription:') === 0;
+      backA.textContent = toSummary ? '← Tilbage til referatet' : '← Tilbage';
+    }
+
+    function showMessage(title, text) {
+      var el = document.createElement('div');
+      var p = document.createElement('p');
+      p.style.color = '#888';
+      p.textContent = text;
+      el.appendChild(p);
+      add('besked', { el: el, title: title });
+      show('besked');
+    }
+
+    // ── View: the list ──────────────────────────────────────────────────────
+    function buildList() {
+      listEl.innerHTML = '';
+      if (sessions.length === 0) {
+        listEl.innerHTML = '<p>Der er ingen sessions endnu.</p>';
         return;
       }
-      var sorted = files.slice().sort(function (a, b) { return b.name.localeCompare(a.name); });
-      listDiv.innerHTML = '';
-      sorted.forEach(function (file) {
-        var info = parseFilename(file.name);
-
+      sessions.forEach(function (session) {
         var group = document.createElement('details');
         group.className = 'person-group';
+        group.id = 'session-' + session.number;
         var bar = document.createElement('summary');
         var label = document.createElement('span');
         label.className = 'group-title';
-        label.textContent = info.label;
+        label.textContent = session.label;
         bar.appendChild(label);
         group.appendChild(bar);
 
@@ -99,38 +321,316 @@
         body.className = 'person-group-body';
         var ul = document.createElement('ul');
         ul.className = 'file-list';
-        ul.appendChild(item('Referat', 'session-log.html?log=' + encodeURIComponent(file.name)));
-        var has = transcripts === null || transcripts.some(function (n) {
-          return info.number && n.indexOf(info.number + '_') === 0;
-        });
-        if (has) ul.appendChild(item('Transkription', 'session-transcripts.html?session=' + encodeURIComponent(info.number)));
+        function item(text, view) {
+          var li = document.createElement('li');
+          var a  = document.createElement('a');
+          a.className = 'in-page';
+          a.href = address({ session: session.number, view: view });
+          a.textContent = text;
+          li.appendChild(a);
+          ul.appendChild(li);
+        }
+        item('Referat', 'referat');
+        // Shown also when the folder could not be listed.
+        var mine = transcriptsOf(session.number);
+        if (mine === null || mine.length) item('Transkription', 'transkription');
         body.appendChild(ul);
         group.appendChild(body);
-        listDiv.appendChild(group);
+        listEl.appendChild(group);
       });
     }
 
-    var sessions = fetch(API + FOLDER)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (files) { return files.filter(function (f) { return f.type === 'file' && f.name.endsWith('.md'); }); });
+    function showList(route) {
+      setHeading('Sessions');
+      bodyEl.hidden = true;
+      backEl.hidden = true;
+      listEl.hidden = false;
+      var group = route.session ? document.getElementById('session-' + route.session) : null;
+      if (group) group.open = true;
+    }
 
-    var transcripts = fetch(API + FOLDER + '/transcripts')
-      .then(function (r) {
-        if (r.status === 404) return [];          // no transcriptions at all yet
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      })
-      .then(function (files) {
-        return files.filter(function (f) { return f.name.endsWith('.md'); }).map(function (f) { return f.name; });
-      })
-      .catch(function () { return null; });
-
-    Promise.all([sessions, transcripts])
-      .then(function (r) { showList(r[0], r[1]); })
-      .catch(function () {
-        document.getElementById('log-list').innerHTML =
-          '<p style="color:#888">Listen over sessions kunne ikke hentes. Prøv at genindlæse siden.</p>';
+    // ── View: a summary ─────────────────────────────────────────────────────
+    // [[01:15:15]] and [[Sean 00:10:39]] become small arrows that open the
+    // transcription at that time.
+    function withTimeLinks(markdown, number) {
+      return markdown.replace(/\[\[(?:([^\[\]\d:][^\[\]]*?)\s+)?(\d{1,2}:\d{2}:\d{2})\]\]/g, function (all, name, time) {
+        name = (name || '').trim();
+        var part = name.toLowerCase().replace(/[^a-z0-9-]/g, '');
+        var href = address({ session: number, view: 'transkription', part: part, t: time });
+        var title = (name ? name + 's transkription' : 'Transkriptionen') + ', ' + time + ' inde i optagelsen';
+        return '<a class="time-link in-page" href="' + escapeHtml(href) + '" title="' + escapeHtml(title) + '">↗' +
+               (name ? ' ' + escapeHtml(name) : '') + '</a>';
       });
+    }
+
+    function makeSummary(session) {
+      return fetchText(FOLDER + '/' + encodeURIComponent(session.file)).then(function (text) {
+        var parsed = parseFrontmatter(text);
+        var el = document.createElement('div');
+        el.innerHTML = marked.parse(withTimeLinks(parsed.body, session.number));
+
+        if (el.querySelector('a.time-link')) {
+          var note = document.createElement('p');
+          note.className = 'transcript-note';
+          note.textContent = 'En lille pil (↗) efter et afsnit åbner transkriptionen på det sted. ' +
+                             'Står der et navn ved pilen, er det den agents egen transkription.';
+          el.insertBefore(note, el.firstChild);
+        }
+        // The session's tags, in a row under the title.
+        var tags = window.renderTagList ? window.renderTagList(parsed.meta.tags) : null;
+        if (tags) el.insertBefore(tags, el.firstChild);
+        // Names with an entry of their own become links to it.
+        if (window.autolink) window.autolink(el, '');
+        return { el: el, title: parsed.meta.title || session.label };
+      });
+    }
+
+    // ── View: the transcriptions of a session ───────────────────────────────
+    function seconds(time) {
+      var p = time.split(':');
+      return (+p[0]) * 3600 + (+p[1]) * 60 + (+p[2]);
+    }
+
+    // "[00:47:53] GM:" at the start of a turn: the time small, the name bold.
+    function dressTurns(root) {
+      root.querySelectorAll('strong').forEach(function (el) {
+        var m = /^\[(\d{1,2}:\d{2}:\d{2})\]\s*(.+)$/.exec(el.textContent);
+        if (!m) return;
+        el.textContent = '';
+        el.className = 'turn no-autolink';
+        el.setAttribute('data-t', m[1]);
+        var time = document.createElement('span');
+        time.className = 'turn-time';
+        time.textContent = m[1];
+        var who = document.createElement('span');
+        who.className = 'turn-who';
+        who.textContent = m[2];
+        el.appendChild(time);
+        el.appendChild(who);
+      });
+    }
+
+    function buildTranscripts(session, all) {
+      var el = document.createElement('div');
+      if (all.length > 1) {
+        var intro = document.createElement('p');
+        intro.className = 'transcript-note';
+        intro.textContent = 'Sessionen har ' + all.length + ' transkriptioner. Læs kun din egen og den fælles.';
+        el.appendChild(intro);
+      }
+      var parts = [];
+      var linked = [];
+      // aimed: the fold-out that the address has opened (see aim below).
+      var view = { el: el, title: 'Session ' + session.number + ': Transkription', parts: parts, aimed: null };
+      all.forEach(function (t) {
+        var group = document.createElement('details');
+        group.className = 'person-group transcript';
+        var bar = document.createElement('summary');
+        var label = document.createElement('span');
+        label.className = 'group-title';
+        label.textContent = t.parsed.meta.title || t.name.replace(/\.md$/, '');
+        bar.appendChild(label);
+        group.appendChild(bar);
+
+        var body = document.createElement('div');
+        body.className = 'person-group-body';
+        if (t.parsed.meta.note) {
+          var note = document.createElement('p');
+          note.className = 'transcript-note';
+          note.textContent = t.parsed.meta.note;
+          body.appendChild(note);
+        }
+        var text = document.createElement('div');
+        text.innerHTML = marked.parse(t.parsed.body);
+        dressTurns(text);
+        body.appendChild(text);
+        group.appendChild(body);
+        el.appendChild(group);
+        if (window.autolink) linked.push(window.autolink(text, ''));
+
+        var part = { key: partKey(t.name), shared: /^(yes|ja)$/i.test(t.parsed.meta.shared || ''), group: group, text: text };
+        parts.push(part);
+        // When the reader opens another fold-out, the address follows, so
+        // that the same one is open after a visit to another page.
+        group.addEventListener('toggle', function () {
+          if (!group.open || el.hidden || view.aimed === part) return;
+          var route = routeOf(window.location.search);
+          if (route.view !== 'transkription') return;
+          view.aimed = part;
+          route.part = part.key; route.t = ''; route.find = '';
+          try { window.history.replaceState(window.history.state, '', address(route)); } catch (e) {}
+        });
+      });
+      return Promise.all(linked).then(function () { return view; });
+    }
+
+    // Marks the words searched for. Returns the marks made.
+    function markWords(root, phrase) {
+      phrase = phrase.replace(/#\S+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (phrase.length < 2) return [];
+      function run(words) {
+        var re = new RegExp('(^|[^\\p{L}\\p{N}])(' + words.map(escapeRe).join('|') + ')', 'giu');
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var nodes = [], n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        var marks = [];
+        nodes.forEach(function (node) {
+          var text = node.nodeValue, out = null, last = 0, m;
+          re.lastIndex = 0;
+          while ((m = re.exec(text)) !== null) {
+            var start = m.index + m[1].length, end = start + m[2].length;
+            if (!out) out = document.createDocumentFragment();
+            if (start > last) out.appendChild(document.createTextNode(text.slice(last, start)));
+            var mark = document.createElement('mark');
+            mark.className = 'find-hit';
+            mark.textContent = text.slice(start, end);
+            out.appendChild(mark);
+            marks.push(mark);
+            last = end;
+            re.lastIndex = end;
+          }
+          if (!out) return;
+          if (last < text.length) out.appendChild(document.createTextNode(text.slice(last)));
+          node.parentNode.replaceChild(out, node);
+        });
+        return marks;
+      }
+      var marks = run([phrase]);
+      // The words one by one, when they do not stand together in the text.
+      if (!marks.length && phrase.indexOf(' ') > 0) {
+        marks = run(phrase.split(' ').filter(function (w) { return w.length > 1; }));
+      }
+      return marks;
+    }
+
+    function clearMarks(root) {
+      root.querySelectorAll('.turn-target').forEach(function (el) { el.classList.remove('turn-target'); });
+      root.querySelectorAll('mark.find-hit').forEach(function (mark) {
+        var parent = mark.parentNode;
+        parent.replaceChild(document.createTextNode(mark.textContent), mark);
+        parent.normalize();
+      });
+    }
+
+    // Opens the transcription the address asks for, marks the turn and the
+    // words, and returns the element to scroll to (or null). The other
+    // fold-outs are closed, unless the reader is returning to the view.
+    function aim(view, route, returning) {
+      clearMarks(view.el);
+      var parts = view.parts;
+      var part = null;
+      if (route.part) {
+        parts.forEach(function (p) {
+          if (!part && (p.key === route.part || p.key.indexOf(route.part + '-') === 0)) part = p;
+        });
+      } else if (route.t || route.find) {
+        parts.forEach(function (p) { if (!part && p.shared) part = p; });
+      }
+      if (!part && parts.length === 1) part = parts[0];
+      view.aimed = part;
+      if (!part) return null;
+      if (!returning) parts.forEach(function (p) { if (p !== part) p.group.open = false; });
+      part.group.open = true;
+
+      var turn = null;
+      if (route.t) {
+        // The turn with that time. If there is none, the latest one before it.
+        var want = seconds(route.t), best = -1;
+        part.text.querySelectorAll('strong.turn').forEach(function (el) {
+          var at = seconds(el.getAttribute('data-t'));
+          if (at <= want && at > best) { best = at; turn = el; }
+        });
+        if (turn) {
+          turn = turn.closest('p') || turn;
+          turn.classList.add('turn-target');
+        }
+      }
+      var marks = route.find ? markWords(part.text, route.find) : [];
+      // The first marked word at or after the turn, else the turn itself.
+      var hit = null;
+      marks.forEach(function (mark) {
+        if (hit) return;
+        if (!turn || turn.contains(mark) ||
+            (turn.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING)) hit = mark;
+      });
+      if (hit) hit.classList.add('first-hit');
+      return hit || turn || ((route.part || route.t || route.find) ? part.group : null);
+    }
+
+    function makeTranscripts(session) {
+      var names = transcriptsOf(session.number);
+      var title = 'Session ' + session.number + ': Transkription';
+      if (names === null) {
+        return Promise.reject({ title: title, note: 'Transkriptionen kunne ikke hentes. Prøv at genindlæse siden.' });
+      }
+      if (names.length === 0) {
+        return Promise.reject({ title: title, note: 'Der er ingen transkription af denne session endnu.' });
+      }
+      return Promise.all(names.map(function (name) {
+        return fetchText(TFOLDER + '/' + encodeURIComponent(name))
+          .then(function (text) { return { name: name, parsed: parseFrontmatter(text) }; });
+      })).then(function (all) {
+        return buildTranscripts(session, all);
+      });
+    }
+
+    // ── Drawing the view the address asks for ───────────────────────────────
+    // restore: go to where the reader was (after "Tilbage", or on returning
+    // from another page) instead of to the top or to the turn asked for.
+    var drawing = 0;
+
+    function render(restore) {
+      var route = routeOf(window.location.search);
+      var mine = ++drawing;
+      // Where the reader was, read now: drawing the view moves the page.
+      window.clearTimeout(scrolled);
+      var state = window.history.state;
+      var wasAt = (restore && state && typeof state.y === 'number') ? state.y : null;
+
+      function settle(target) {
+        if (wasAt !== null) window.scrollTo(0, wasAt);
+        else if (target) target.scrollIntoView({ block: target.tagName === 'MARK' ? 'center' : 'start' });
+        else window.scrollTo(0, 0);
+      }
+
+      ready.then(function () {
+        if (mine !== drawing) return;
+        if (!route.view) { showList(route); settle(null); return; }
+
+        var session = sessionByNumber(route.session);
+        if (!session) {
+          showMessage('Ingen session valgt', 'Linket peger ikke på nogen session.');
+          return;
+        }
+        var key = route.view + ':' + session.number;
+        var made = views[key] ? Promise.resolve(views[key])
+                 : (route.view === 'referat' ? makeSummary(session) : makeTranscripts(session));
+        return made.then(function (view) {
+          if (mine !== drawing) return;
+          if (views[key] !== view) add(key, view);
+          show(key);
+          settle(view.parts ? aim(view, route, restore) : null);
+        });
+      }).catch(function (err) {
+        if (mine !== drawing) return;
+        if (!sessions.length && !route.view) {
+          listEl.innerHTML = '<p style="color:#888">Listen over sessions kunne ikke hentes. Prøv at genindlæse siden.</p>';
+          return;
+        }
+        showMessage((err && err.title) || 'Fejl', (err && err.note) || 'Sessionen kunne ikke hentes. Prøv at genindlæse siden.');
+      });
+    }
+
+    var ready = fetchListing().then(function (listing) {
+      sessions = listing.logs.map(function (name) {
+        var info = parseFilename(name);
+        return { file: name, number: info.number, label: info.label };
+      }).sort(function (a, b) { return b.file.localeCompare(a.file); });
+      transcriptNames = listing.transcripts;
+      buildList();
+    });
+
+    render(true);
   </script>
 
 </body>

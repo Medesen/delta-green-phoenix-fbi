@@ -25,20 +25,23 @@ Everyone on the Dramatis Personae page comes from one file: `assets/dramatis_per
 
 Each session is one Markdown file in `assets/session_logs/`. The Sessions page shows every `.md` file it finds there as a fold-out, with two items inside: "Referat", which opens the summary, and "Transkription", which opens the session's transcriptions.
 
+Both open on the Sessions page itself, in place of the list, with "← Tilbage" above the text. "Tilbage" goes one step back: to the list, or to the summary when the transcription was opened from a link in it. It returns to the place the reader was at. The address says what is shown, so a view can be linked to: `session-logs.html?session=01&view=referat` and `session-logs.html?session=01&view=transkription`. The two older addresses, `session-log.html` and `session-transcripts.html`, only send the reader on to these.
+
 - The file name sets the name on the fold-out: `01_session_log_2026-11-28.md` is shown as "Session 01 (2026-11-28)".
 - The file starts with a short header block between two `---` lines. `title` becomes the heading of the page. `tags` are what the search box finds, for example `#session_1`.
 - Pictures used in a log go in `assets/session_logs/images/`. Portraits are shared with the Dramatis Personae page and stay in `assets/portraits/`.
 - A picture is written as an HTML tag, with `class="log-portrait"` for a small portrait or `class="log-map"` for a full-width map. Tables and quoted speech (lines starting with `>`) are styled automatically.
+- A paragraph can point to the place in the transcription where it happens. Write the time of the turn, as it stands in the transcription, in double square brackets at the end of the paragraph: `[[01:15:15]]`. It is shown as a small arrow (↗) that opens the shared transcription at that turn. For a scene that only one player has in their own transcription, put the first word of that file's name in front: `[[Sean 00:10:39]]` opens `01_1_sean-doyle.md`, and the arrow is labelled "Sean". Keep it to one arrow for each paragraph (or one for each player), so that the text stays easy to read.
 
 ### Transcriptions
 
 A session's transcriptions are Markdown files in `assets/session_logs/transcripts/`. A file belongs to a session when its name starts with the session's number and an underscore: `01_1_sean-doyle.md`, `01_2_roberta-benally.md` and `01_3_faelles.md` all belong to session 01. They are shown in the order of their names, each as a fold-out that starts closed. A session with one transcription shows it open. "Transkription" only appears on the Sessions page when the session has at least one file.
 
-- Each file starts with a header block between two `---` lines: `title` is the name on the fold-out, and `note` is one line shown above the text.
+- Each file starts with a header block between two `---` lines: `title` is the name on the fold-out, and `note` is one line shown above the text. The transcription that both players read also has the line `shared: yes`. It is the one a time link without a name leads to, and the one the search covers.
 - Each turn at the table starts with a line such as `**[00:47:53] GM:** ...`. The page draws the time small and grey.
 - A session can have one transcription for each player, covering scenes that player had alone, and one for both. The players know to read only their own and the shared one.
 - The site is public, so the transcriptions on it name no real people. The players' first names are replaced (the speaker becomes the character, "Sean" or "Roberta"; other mentions become "Seans spiller" or "Robertas spiller"), and private asides are replaced by a marker.
-- The transcriptions are not in the search index.
+- The shared transcription is searched. A player's own transcription is not, because a hit would point the other player at it.
 
 ## Steder, Genstande and Alfabetsuppe
 
@@ -99,6 +102,7 @@ How a search works:
 1. Entries whose name is the word searched for come first.
 2. Then entries that carry it as a tag, or stand in a group or category of that name.
 3. Then texts that mention it, marked "nævnt i teksten". A search for a person, place or object also finds the texts that mention it under another form of its name: "Chuck Brody" finds the session where he is called "Brody".
+4. Last, under "Transkription", the places in a shared transcription where the word is said. A transcription is too long to be one result, so the index holds it in stretches of a few turns (about 150 words). Each result shows the words around the hit and opens the transcription at that stretch, with the word marked. The first five are listed, and the rest wait in a fold-out.
 
 A word starting with `#` must be a whole tag. Several tags narrow the search: `#crime_scene #evidence` finds what carries both. While you type, the box suggests entries (a click opens the entry) and tags (a click searches for the tag).
 
@@ -114,5 +118,7 @@ The board is the small app in `investigation/`. What players see when they open 
 ## Adding files (handouts, maps, images)
 
 Drop files into the appropriate subfolder under `assets/` and give each one a row in that folder's `metadata.csv` (`filename`, `caption`, `tags`, `notes`). The publish fails if a file has no row.
+
+A folder inside one of these folders is shown as a fold-out with the folder's name, closed at first, and its files are listed inside it when it is opened. It needs its own `metadata.csv`. The maps, for example, are all in `assets/maps/Arizona/`, so the Kort page shows one fold-out, "Arizona". A Markdown file in a folder is written out in full above the fold-outs: `assets/miscellaneous/reference_links.md` is the list of links on the Diverse page.
 
 A very large picture, such as a detailed map, should not be loaded just to draw its small thumbnail in the list. Make a small copy of it, put the copy's file name in the optional `thumb` column of `metadata.csv`, and list the copy in the folder's `.mediaignore` file so that it is not shown as an entry of its own. `assets/maps/Arizona/` has an example.

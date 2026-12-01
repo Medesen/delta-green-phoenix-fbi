@@ -207,17 +207,20 @@ body {
   text-decoration: underline;
 }
 
-.media-folder .media-folder-icon {
-  width: 72px;
-  min-height: 48px;
-  flex-shrink: 0;
-  border-right: 1px solid #2e2e2e;
-  background: #1a1a1a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  color: #4a6741;
+/* A sub-folder on a media page is a fold-out, drawn like the groups in the
+   Persongalleri. Its content sits inside it. */
+#media-container > .media-grid {
+  margin-bottom: 16px;
+}
+
+.media-folder-body .media-grid {
+  margin: 0 0 12px;
+}
+
+.media-folder-body > p {
+  font-size: 0.9rem;
+  color: #a0a89a;
+  margin-bottom: 12px;
 }
 
 /* ── Standalone markdown sections in media pages ── */
@@ -660,8 +663,8 @@ body {
   margin-top: 10px;
 }
 
-#log-body > .tag-list {
-  margin: 0 0 18px;
+#log-body > div > .tag-list {
+  margin: 0 0 14px;
 }
 
 /* Search results, listed by kind. */
@@ -704,4 +707,79 @@ body {
 /* The two items inside a session's fold-out. */
 #log-list .person-group-body .file-list {
   margin-bottom: 12px;
+}
+
+/* "Tilbage", above a summary or a transcription. It stays in view under the
+   page's header while the text scrolls. */
+#log-back {
+  position: sticky;
+  top: 60px;
+  z-index: 5;
+  background: #1a1a1a;
+  margin: -14px 0 14px;
+  padding: 12px 0 10px;
+  border-bottom: 1px solid #2e2e2e;
+  font-size: 0.9rem;
+}
+
+/* In a summary: the small arrow after a paragraph, which opens the
+   transcription at that place. */
+#log-body a.time-link {
+  font-size: 0.8rem;
+  color: #6b7c63;
+  white-space: nowrap;
+  margin-left: 3px;
+  text-decoration: none;
+}
+
+#log-body a.time-link + a.time-link {
+  margin-left: 8px;
+}
+
+#log-body a.time-link:hover {
+  color: #c8d8c0;
+  text-decoration: none;
+}
+
+/* In a transcription: the turn a link has led to. */
+#log-body .turn-target {
+  background: #1f211e;
+  border-left: 3px solid #4a6741;
+  margin-left: -13px;
+  padding-left: 10px;
+}
+
+/* Room for the header and the "Tilbage" bar above a place that is scrolled to. */
+#log-body .turn-target,
+#log-body mark.find-hit,
+#log-body details.transcript {
+  scroll-margin-top: 120px;
+}
+
+/* A word that was searched for. */
+mark.find-hit {
+  background: #5c5420;
+  color: #f2eed8;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Search results in a transcription: the words around the hit. */
+.search-list .result-snippet {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #8f8a84;
+}
+
+.more-results > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  color: #7a9e72;
+}
+
+.more-results[open] > summary {
+  margin-bottom: 4px;
 }

@@ -1,6 +1,7 @@
 ---
 title: Fælles: fra ankomsten til afskeden med findestedet
 note: For begge spillere. Fra ankomsten klokken 03.15 til afskeden med stedet klokken 04.00.
+shared: yes
 ---
 
 **[00:47:53] GM:** I træder ud af bilerne, og natten rammer jer med det samme. I har siddet i aircondition, og nu træder I ud i 30 graders varme.

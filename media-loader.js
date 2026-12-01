@@ -1,3 +1,12 @@
+/* Lists a folder under assets/ on a page: Handouts, Kort and Diverse.
+
+   What a folder shows, in this order:
+     1. its Markdown files, written out in full (a list of links, a note);
+     2. its sub-folders, each as a fold-out that starts closed. A fold-out
+        fetches its content the first time it is opened, and may hold
+        fold-outs of its own;
+     3. its other files (pictures, PDFs, sound), one row each, with the
+        caption from the folder's metadata.csv. */
 (function () {
   var REPO = 'Medesen/delta-green-phoenix-fbi';
   var RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';
@@ -77,22 +86,28 @@
       .catch(function () { return {}; });
   }
 
-  function renderFolderItem(name, onClick) {
-    var wrap = document.createElement('div');
-    wrap.className = 'media-item media-folder';
-    var icon = document.createElement('div');
-    icon.className = 'media-folder-icon';
-    icon.textContent = '▶';
-    wrap.appendChild(icon);
-    var cap = document.createElement('div');
-    cap.className = 'media-caption';
-    var a = document.createElement('a');
-    a.href = '#';
-    a.textContent = name;
-    a.addEventListener('click', function (e) { e.preventDefault(); onClick(); });
-    cap.appendChild(a);
-    wrap.appendChild(cap);
-    return wrap;
+  // A sub-folder: a fold-out with the folder's name. open() is called the
+  // first time it is unfolded, with the element to fill.
+  function renderFolder(name, open) {
+    var group = document.createElement('details');
+    group.className = 'person-group media-folder';
+    var bar = document.createElement('summary');
+    var label = document.createElement('span');
+    label.className = 'group-title';
+    label.textContent = name;
+    bar.appendChild(label);
+    group.appendChild(bar);
+    var body = document.createElement('div');
+    body.className = 'person-group-body media-folder-body';
+    group.appendChild(body);
+    var asked = false;
+    group.addEventListener('toggle', function () {
+      if (!group.open || asked) return;
+      asked = true;
+      // If the content cannot be fetched, the next unfolding tries again.
+      open(body, function () { asked = false; });
+    });
+    return group;
   }
 
   function renderMediaItem(fileName, meta, folder) {
@@ -168,10 +183,11 @@
   }
 
   window.initMediaSection = function (rootFolder, containerEl) {
-    var history = [];
 
-    function loadFolder(folder) {
-      containerEl.innerHTML = '<p>Indlæser…</p>';
+    // Fills holder with the content of folder. onFail is called if the
+    // content could not be fetched.
+    function loadFolder(folder, holder, onFail) {
+      holder.innerHTML = '<p>Indlæser…</p>';
 
       Promise.all([
         fetchIgnoreList(folder),
@@ -206,56 +222,50 @@
         });
 
         return Promise.all(mdPromises).then(function (mdResolved) {
-          containerEl.innerHTML = '';
-
-          if (history.length > 0) {
-            var backP = document.createElement('p');
-            var backA = document.createElement('a');
-            backA.href = '#'; backA.textContent = '← Tilbage';
-            backA.style.fontSize = '0.9rem';
-            backA.addEventListener('click', function (e) {
-              e.preventDefault();
-              loadFolder(history.pop());
-            });
-            backP.appendChild(backA);
-            containerEl.appendChild(backP);
-          }
+          holder.innerHTML = '';
 
           if (visible.length === 0) {
-            containerEl.appendChild(document.createTextNode('Her er ikke noget endnu.'));
+            var empty = document.createElement('p');
+            empty.textContent = 'Her er ikke noget endnu.';
+            holder.appendChild(empty);
             return;
           }
 
-          var grid = document.createElement('div');
-          grid.className = 'media-grid';
-
           // 1. Standalone .md sections
-          mdResolved.forEach(function (item) {
-            grid.appendChild(renderMarkdownSection(item.html));
-          });
+          if (mdResolved.length) {
+            var sections = document.createElement('div');
+            sections.className = 'media-grid';
+            mdResolved.forEach(function (item) {
+              sections.appendChild(renderMarkdownSection(item.html));
+            });
+            holder.appendChild(sections);
+          }
 
-          // 2. Subfolders
+          // 2. Sub-folders, each a fold-out
           dirs.forEach(function (dir) {
-            grid.appendChild(renderFolderItem(dir.name, function () {
-              history.push(folder);
-              loadFolder(folder + '/' + dir.name);
+            holder.appendChild(renderFolder(dir.name, function (body, failed) {
+              loadFolder(folder + '/' + dir.name, body, failed);
             }));
           });
 
-          // 3. Media files — metadata from CSV
-          mediaFiles.forEach(function (file) {
-            var meta = metaMap[file.name] || {};
-            grid.appendChild(renderMediaItem(file.name, meta, folder));
-          });
-
-          containerEl.appendChild(grid);
+          // 3. Media files, with metadata from the CSV
+          if (mediaFiles.length) {
+            var grid = document.createElement('div');
+            grid.className = 'media-grid';
+            mediaFiles.forEach(function (file) {
+              var meta = metaMap[file.name] || {};
+              grid.appendChild(renderMediaItem(file.name, meta, folder));
+            });
+            holder.appendChild(grid);
+          }
         });
 
       }).catch(function () {
-        containerEl.innerHTML = '<p style="color:#888">Indholdet kunne ikke hentes. Prøv at genindlæse siden.</p>';
+        holder.innerHTML = '<p style="color:#888">Indholdet kunne ikke hentes. Prøv at genindlæse siden.</p>';
+        if (onFail) onFail();
       });
     }
 
-    loadFolder(rootFolder);
+    loadFolder(rootFolder, containerEl);
   };
 })();

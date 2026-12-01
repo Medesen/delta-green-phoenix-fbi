@@ -2,7 +2,8 @@
 """Build the site's two index files from all content in the repo.
 
 search_index.json  everything the search page can find: one item per person,
-                   place, object, abbreviation, session and media file.
+                   place, object, abbreviation, session and media file, and
+                   one per stretch of a shared transcription.
 link_index.json    the words that become links in running text, each with the
                    address of the entry it points to. autolink.js reads it.
 
@@ -78,6 +79,12 @@ def parse_session_filename(name):
     if not m:
         return name.replace('.md', '')
     return f"Session {int(m.group(1)):02d} ({m.group(2)}-{m.group(3)}-{m.group(4)})"
+
+
+def session_number(name):
+    """ "01_session_log_2026-11-28.md" and "01_3_faelles.md" -> "01". """
+    m = re.match(r'^(\d+)_', name)
+    return f'{int(m.group(1)):02d}' if m else ''
 
 
 def name_to_id(name):
@@ -172,15 +179,66 @@ if os.path.isdir(session_dir):
         meta, body = parse_frontmatter(read_text(os.path.join(session_dir, fname)))
         tags = parse_tags(meta.get('tags', ''))
         all_tags.update(tags)
+        # [[01:15:15]] in a summary is a link into the transcription, not text.
+        body = re.sub(r'\s*\[\[[^\[\]]*\d{1,2}:\d{2}:\d{2}\]\]', '', body)
+        number = session_number(fname)
         items.append({
             'type': 'session',
             'title': parse_session_filename(fname),
             'name': meta.get('title', ''),
-            'url': 'session-log.html?log=' + quote(fname),
+            'url': f'session-logs.html?session={number}&view=referat' if number
+                   else 'session-logs.html',
             'new_tab': True,
             'body': body,
             'tags': tags,
         })
+
+
+# ── Transcriptions ───────────────────────────────────────────────────────────
+# Only a transcription that both players read is searched: its header says
+# "shared: yes". A player's own transcription is left out, since a hit would
+# point the other player at it.
+#
+# A transcription is far too long to be one search result. It is cut into
+# stretches of a few turns each, about TRANSCRIPT_WORDS words, and each
+# stretch is a result that opens the transcription at its first turn.
+TRANSCRIPT_WORDS = 150
+TURN = re.compile(r'^\*\*\[(\d{1,2}:\d{2}:\d{2})\] ([^*\n]+?):\*\*[ \t]*', re.M)
+
+transcript_dir = os.path.join(session_dir, 'transcripts')
+if os.path.isdir(transcript_dir):
+    for fname in sorted(os.listdir(transcript_dir)):
+        number = session_number(fname)
+        if not fname.endswith('.md') or not number:
+            continue
+        meta, body = parse_frontmatter(read_text(os.path.join(transcript_dir, fname)))
+        if meta.get('shared', '').lower() not in ('yes', 'ja'):
+            continue
+        part = re.sub(r'^\d+_(\d+_)?', '', fname[:-3]).lower()
+
+        marks = list(TURN.finditer(body))
+        turns = []
+        for i, m in enumerate(marks):
+            end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+            said = ' '.join(body[m.end():end].replace('*', '').split())
+            turns.append((m.group(1), m.group(2).strip() + ': ' + said))
+
+        stretch, start, words = [], None, 0
+        for i, (time, text) in enumerate(turns):
+            if start is None:
+                start = time
+            stretch.append(text)
+            words += len(text.split())
+            if words >= TRANSCRIPT_WORDS or i == len(turns) - 1:
+                items.append({
+                    'type': 'transcript',
+                    'title': f'Session {number}, {start}',
+                    'url': f'session-logs.html?session={number}&view=transkription&part={part}&t={start}',
+                    'new_tab': True,
+                    'body': ' '.join(stretch),
+                    'tags': [],
+                })
+                stretch, start, words = [], None, 0
 
 
 # ── Dramatis personae ────────────────────────────────────────────────────────

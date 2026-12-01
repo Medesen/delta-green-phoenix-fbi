@@ -6,6 +6,9 @@
      3. entries and sessions whose text mentions it. A search for a person,
         place or object also finds the texts that mention it under another
         form of its name: "Chuck Brody" finds the session where he is "Brody".
+        The shared transcription of a session is searched the same way, in
+        stretches of a few turns. Such a result shows the words around the
+        hit, and opens the transcription at that place with the words marked.
 
    A word that starts with # must be a whole tag: "#fbi" finds only what is
    tagged #fbi. Several words narrow the search: each must match. */
@@ -30,6 +33,7 @@
     { type: 'object',    one: 'Genstand',    many: 'Genstande' },
     { type: 'agency',    one: 'Forkortelse', many: 'Alfabetsuppe' },
     { type: 'session',   one: 'Session',     many: 'Sessions' },
+    { type: 'transcript', one: 'Transkription', many: 'Transkription' },
     { type: 'media',     one: 'Materiale',   many: 'Materiale' }
   ];
 
@@ -59,6 +63,10 @@
   //   0 = not at all
   // A phrase that starts with # must be a whole tag.
   function scorePhrase(item, phrase, tagNames) {
+    // A stretch of a transcription has no name and no tags: only its text counts.
+    if (item.type === 'transcript') {
+      return (phrase.charAt(0) !== '#' && holds(lower(item.body), phrase)) ? 1 : 0;
+    }
     var tags = (item.tags || []).map(lower);
     if (phrase.charAt(0) === '#') return tags.indexOf(phrase) >= 0 ? 2 : 0;
     var names = [item.name || item.title].concat(item.aliases || []).map(lower);
@@ -169,7 +177,7 @@
       if (q.charAt(0) !== '#') {
         var starts = [], contains = [];
         (data.items || []).forEach(function (item) {
-          if (item.type === 'media' || item.type === 'session') return;
+          if (item.type === 'media' || item.type === 'session' || item.type === 'transcript') return;
           var forms = [item.name || item.title].concat(item.aliases || []).map(lower);
           if (forms.some(function (f) { return f.indexOf(q) === 0; })) starts.push(item);
           else if (forms.some(function (f) { return f.indexOf(q) > 0; })) contains.push(item);
@@ -213,12 +221,65 @@
   input.value = q;
   resultsEl.innerHTML = '<p>Søger…</p>';
 
+  // Where the words searched for stand in a text: the whole phrase if it is
+  // there, else the first of its words. Returns null when none is there.
+  function locate(text, phrase) {
+    var low = lower(text);
+    var tries = [phrase].concat(phrase.split(' ').filter(function (w) { return w.length > 1; }));
+    for (var t = 0; t < tries.length; t++) {
+      var word = tries[t], from = 0;
+      if (!word || word.charAt(0) === '#') continue;
+      while (true) {
+        var i = low.indexOf(word, from);
+        if (i < 0) break;
+        if (i === 0 || !/[\p{L}\p{N}]/u.test(low.charAt(i - 1))) return { at: i, length: word.length };
+        from = i + 1;
+      }
+    }
+    return null;
+  }
+
+  // A line of the text around the hit, with the hit marked.
+  function snippet(text, phrase) {
+    var hit = locate(text, phrase);
+    var span = document.createElement('span');
+    span.className = 'result-snippet';
+    var start = hit ? Math.max(0, hit.at - 70) : 0;
+    var end = Math.min(text.length, (hit ? hit.at + hit.length : 0) + 120);
+    // Begin and end at a whole word.
+    if (start > 0) { var sp = text.indexOf(' ', start); if (sp >= 0 && (!hit || sp < hit.at)) start = sp + 1; }
+    if (end < text.length) { var ep = text.lastIndexOf(' ', end); if (ep > (hit ? hit.at + hit.length : start)) end = ep; }
+    if (start > 0) span.appendChild(document.createTextNode('… '));
+    if (hit) {
+      span.appendChild(document.createTextNode(text.slice(start, hit.at)));
+      var mark = document.createElement('mark');
+      mark.className = 'find-hit';
+      mark.textContent = text.slice(hit.at, hit.at + hit.length);
+      span.appendChild(mark);
+      span.appendChild(document.createTextNode(text.slice(hit.at + hit.length, end)));
+    } else {
+      span.appendChild(document.createTextNode(text.slice(start, end)));
+    }
+    if (end < text.length) span.appendChild(document.createTextNode(' …'));
+    return span;
+  }
+
   function renderResult(result) {
     var item = result.item;
     var li = document.createElement('li');
     var a = document.createElement('a');
     a.href = item.url;
     a.textContent = item.title;
+    if (item.type === 'transcript') {
+      // The transcription opens at this stretch, with the words marked.
+      var phrase = lower(q).trim().replace(/\s+/g, ' ');
+      a.href = item.url + '&find=' + encodeURIComponent(q);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      li.appendChild(a);
+      li.appendChild(snippet(item.body, phrase));
+      return li;
+    }
     if (item.type === 'session' && item.name) a.textContent = item.title + ': ' + item.name.replace(/^Session \d+:\s*/, '');
     if (item.new_tab) {
       a.target = '_blank';
@@ -257,8 +318,23 @@
       resultsEl.appendChild(h3);
       var ul = document.createElement('ul');
       ul.className = 'file-list search-list';
-      mine.forEach(function (r) { ul.appendChild(renderResult(r)); });
+      // A word can stand in many stretches of a transcription. The first
+      // five are listed, and the rest wait in a fold-out.
+      var first = (kind.type === 'transcript' && mine.length > 6) ? mine.slice(0, 5) : mine;
+      first.forEach(function (r) { ul.appendChild(renderResult(r)); });
       resultsEl.appendChild(ul);
+      if (first.length < mine.length) {
+        var more = document.createElement('details');
+        more.className = 'more-results';
+        var bar = document.createElement('summary');
+        bar.textContent = 'Vis de øvrige ' + (mine.length - first.length);
+        more.appendChild(bar);
+        var rest = document.createElement('ul');
+        rest.className = 'file-list search-list';
+        mine.slice(first.length).forEach(function (r) { rest.appendChild(renderResult(r)); });
+        more.appendChild(rest);
+        resultsEl.appendChild(more);
+      }
     });
   }).catch(function () {
     resultsEl.innerHTML = '<p style="color:#888">Søgeindekset kunne ikke hentes. Prøv at genindlæse siden.</p>';
