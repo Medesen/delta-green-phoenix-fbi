@@ -13,6 +13,8 @@ Legitimationen viser man kort, når man præsenterer sig. Med den i hånden kan 
 <!-- tags: #fbi, #equipment, #weapon -->
 <!-- aliases: SIG Sauer P228; SIG Sauer; P228 -->
 
+<a href="assets/objects/sig-sauer-p228.jpg" target="_blank" rel="noopener"><img class="entry-picture" src="assets/objects/sig-sauer-p228.jpg" alt="SIG Sauer P228"></a>
+
 Standardvåbnet i juni 1997 er stadig SIG Sauer P228 i kaliber 9 mm, med 13 patroner i magasinet og én i kammeret. Den bæres i bælteholster under jakken sammen med håndjern og et eller to ekstra magasiner.
 
 FBI valgte i maj 1997 Glock i kaliber .40 som sin næste pistol, men den er endnu ikke nået til Arizona.
@@ -21,6 +23,10 @@ FBI valgte i maj 1997 Glock i kaliber .40 som sin næste pistol, men den er endn
 <!-- tags: #fbi, #equipment, #weapon -->
 <!-- aliases: Remington 870; M16; MP5 -->
 
+<a href="assets/objects/remington-870.jpg" target="_blank" rel="noopener"><img class="entry-picture wide" src="assets/objects/remington-870.jpg" alt="Haglgevær: Remington 870"></a>
+
+<a href="assets/objects/m16a2.jpg" target="_blank" rel="noopener"><img class="entry-picture wide" src="assets/objects/m16a2.jpg" alt="Riffel: M16"></a>
+
 Agenter, der er uddannet til det, kan have et haglgevær (Remington 870) eller en riffel (M16) i bagagerummet.
 
 Til en større aktion kan man kvittere for en maskinpistol af typen MP5 i kontorets våbenkammer.
@@ -28,11 +34,17 @@ Til en større aktion kan man kvittere for en maskinpistol af typen MP5 i kontor
 ### Raidjakke og vest
 <!-- tags: #fbi, #equipment -->
 
+<a href="assets/objects/fbi-raidjakke.jpg" target="_blank" rel="noopener"><img class="entry-picture" src="assets/objects/fbi-raidjakke.jpg" alt="FBI-agent i raidjakke"></a>
+
 Til anholdelser og ransagninger: den mørkeblå jakke med store gule bogstaver, og en skudsikker vest af kevlar, som kan bæres skjult under tøjet.
 
 ### Tjenestebilerne
 <!-- tags: #fbi, #equipment, #vehicle -->
 <!-- aliases: tjenestebil; tjenestebilen; tjenestebiler -->
+
+<a href="assets/objects/chevrolet-lumina.jpg" target="_blank" rel="noopener"><img class="entry-picture wide" src="assets/objects/chevrolet-lumina.jpg" alt="Chevrolet Lumina, som Sean Doyles"></a>
+
+<a href="assets/objects/ford-taurus-1992.jpg" target="_blank" rel="noopener"><img class="entry-picture wide" src="assets/objects/ford-taurus-1992.jpg" alt="Ford Taurus, som Roberta Benallys"></a>
 
 Agenterne kører i umærkede personbiler, som de tager med hjem om aftenen. Sean Doyle har en sandfarvet Chevrolet Lumina, og Roberta Benally har en Ford Taurus fra 1993.
 
@@ -51,12 +63,20 @@ Det var over radioen, at kontorets natoperatør fik fat i agenterne på vej ud t
 <!-- tags: #fbi, #equipment -->
 <!-- aliases: personsøger; personsøgeren; Personsøgeren -->
 
+<a href="assets/objects/motorola-bravo-express.jpg" target="_blank" rel="noopener"><img class="entry-picture" src="assets/objects/motorola-bravo-express.jpg" alt="Personsøger: Motorola Bravo Express"></a>
+
+<a href="assets/objects/motorola-microtac.jpg" target="_blank" rel="noopener"><img class="entry-picture narrow" src="assets/objects/motorola-microtac.jpg" alt="Mobiltelefon: Motorola MicroTAC"></a>
+
 Personsøgeren er reserven, når radioen ikke rækker. Kontoret sender et tal, og agenten finder en telefon: »911« betyder, at det haster. Mønttelefoner er der overalt.
 
 Mobiltelefoner findes, men de er store, kan kun bruges til at tale i, og det er ikke alle agenter, der har en.
 
+<p class="entry-credit">Foto af personsøgeren: Jakez, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Motorola_Bravo_Express.JPG">Wikimedia Commons</a>. Billedet er beskåret.</p>
+
 ### Kamera
 <!-- tags: #fbi, #equipment -->
+
+<a href="assets/objects/nikon-fm2.jpg" target="_blank" rel="noopener"><img class="entry-picture" src="assets/objects/nikon-fm2.jpg" alt="Spejlreflekskamera: Nikon FM2"></a>
 
 Kameraet er et spejlreflekskamera med film. Billederne kan ikke ses, før filmen er fremkaldt, så på et gerningssted tager man også polaroidbilleder.
 

@@ -570,11 +570,31 @@ body {
 /* A small picture beside an entry's text. */
 #entries .entry-card .entry-picture {
   float: right;
+  clear: right;          /* two pictures in one entry sit one above the other */
   width: 150px;
   max-width: 35%;
   margin: 2px 0 8px 14px;
   border: 1px solid #2e2e2e;
   border-radius: 3px;
+}
+
+/* For long, low subjects such as a car or a rifle. */
+#entries .entry-card .entry-picture.wide {
+  width: 230px;
+  max-width: 45%;
+}
+
+/* For tall, slim subjects such as a telephone. */
+#entries .entry-card .entry-picture.narrow {
+  width: 80px;
+}
+
+/* Who took a picture, where its licence asks for that to be said. */
+#entries .entry-card .entry-credit {
+  clear: both;
+  font-size: 0.72rem;
+  color: #777;
+  margin: 6px 0 0;
 }
 
 /* A map or sketch, across the full width of the box. */

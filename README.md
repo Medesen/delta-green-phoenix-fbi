@@ -105,4 +105,4 @@ The board is the small app in `investigation/`. What players see when they open 
 
 Drop files into the appropriate subfolder under `assets/` and give each one a row in that folder's `metadata.csv` (`filename`, `caption`, `tags`, `notes`). The publish fails if a file has no row.
 
-A very large picture, such as a detailed map, should not be loaded just to draw its small thumbnail in the list. Make a small copy of it, put the copy's file name in the optional `thumb` column of `metadata.csv`, and list the copy in the folder's `.mediaignore` file so that it is not shown as an entry of its own. `assets/maps/` has an example.
+A very large picture, such as a detailed map, should not be loaded just to draw its small thumbnail in the list. Make a small copy of it, put the copy's file name in the optional `thumb` column of `metadata.csv`, and list the copy in the folder's `.mediaignore` file so that it is not shown as an entry of its own. `assets/maps/Arizona/` has an example.
