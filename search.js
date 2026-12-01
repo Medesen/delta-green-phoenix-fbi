@@ -32,9 +32,9 @@
   }
 
   function typeLabel(type) {
-    if (type === 'session') return 'Session Log';
-    if (type === 'character') return 'Character';
-    return 'Media';
+    if (type === 'session') return 'Session';
+    if (type === 'character') return 'Person';
+    return 'Materiale';
   }
 
   var input = document.getElementById('search-input');
@@ -105,15 +105,15 @@
   if (!q || !resultsEl) return;
 
   input.value = q;
-  resultsEl.innerHTML = '<p>Searching…</p>';
+  resultsEl.innerHTML = '<p>Søger…</p>';
 
   loadIndex().then(function (data) {
     var results = (data.items || []).filter(function (item) { return matchesQuery(item, q); });
-    var label = results.length + ' result' + (results.length === 1 ? '' : 's');
-    if (headingEl) headingEl.textContent = 'Search: ' + q + ' (' + label + ')';
+    var label = results.length + (results.length === 1 ? ' resultat' : ' resultater');
+    if (headingEl) headingEl.textContent = 'Søgning: ' + q + ' (' + label + ')';
 
     if (results.length === 0) {
-      resultsEl.innerHTML = '<p>No results found for <em>' + escapeHtml(q) + '</em>.</p>';
+      resultsEl.innerHTML = '<p>Ingen resultater for <em>' + escapeHtml(q) + '</em>.</p>';
       return;
     }
 
@@ -142,6 +142,6 @@
     resultsEl.innerHTML = '';
     resultsEl.appendChild(ul);
   }).catch(function () {
-    resultsEl.innerHTML = '<p style="color:#888">Could not load search index. Try refreshing.</p>';
+    resultsEl.innerHTML = '<p style="color:#888">Søgeindekset kunne ikke hentes. Prøv at genindlæse siden.</p>';
   });
 })();

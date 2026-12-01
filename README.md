@@ -2,6 +2,8 @@
 
 Campaign website for a Delta Green tabletop RPG campaign.
 
+The site's own text is in Danish. The sourcebooks and the handouts are in English.
+
 **URL:** https://medesen.github.io/delta-green-phoenix-fbi/
 
 ## Editing content

@@ -1,48 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dramatis Personae — Phoenix FBI - Delta Green</title>
+  <title>Persongalleri | Phoenix FBI - Delta Green</title>
   <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
   <div id="header">
     <h1>Phoenix FBI - Delta Green</h1>
-    <span class="subtitle">A Delta Green Campaign</span>
+    <span class="subtitle">En Delta Green-kampagne</span>
   </div>
 
   <div id="page">
     <div id="sidebar">
       <nav>
         <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="dramatis-personae.html" class="active">Dramatis Personae</a></li>
-          <li><a href="session-logs.html">Session Logs</a></li>
+          <li><a href="index.html">Forside</a></li>
+          <li><a href="dramatis-personae.html" class="active">Persongalleri</a></li>
+          <li><a href="session-logs.html">Sessions</a></li>
           <li><a href="handouts.html">Handouts</a></li>
-          <li><a href="locations.html">Locations</a></li>
-          <li><a href="objects.html">Objects</a></li>
-          <li><a href="maps.html">Maps</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Investigation</a></li>
+          <li><a href="locations.html">Steder</a></li>
+          <li><a href="objects.html">Genstande</a></li>
+          <li><a href="maps.html">Kort</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskning</a></li>
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
-          <li><a href="miscellaneous.html">Miscellaneous</a></li>
+          <li><a href="miscellaneous.html">Diverse</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
       <div id="search-box">
-        <input type="text" id="search-input" placeholder="Search…" autocomplete="off">
+        <input type="text" id="search-input" placeholder="Søg…" autocomplete="off">
         <div id="search-dropdown" class="search-dropdown"></div>
       </div>
     </div>
 
     <div id="content">
-      <h2>Dramatis Personae</h2>
-      <div id="dp-container"><p>Loading...</p></div>
+      <h2>Persongalleri</h2>
+      <div id="dp-container"><p>Indlæser…</p></div>
     </div>
   </div>
 
-  <script src="search.js"></script>
+  <script src="search.js?v=2"></script>
   <script>
     var CSV_URL = 'https://raw.githubusercontent.com/Medesen/delta-green-phoenix-fbi/main/assets/dramatis_personae/dramatis_personae.csv';
 
@@ -111,7 +111,7 @@
         link.href = row.portrait;
         link.target = '_blank';
         link.rel = 'noopener';
-        link.title = 'Open the picture of ' + row.name;
+        link.title = 'Åbn billedet af ' + row.name;
         var img = document.createElement('img');
         img.src = row.portrait;
         img.alt = row.name;
@@ -133,7 +133,7 @@
 
       var desc = document.createElement('p');
       desc.className = 'person-description';
-      desc.textContent = row.description || 'No description available.';
+      desc.textContent = row.description || 'Ingen beskrivelse endnu.';
       info.appendChild(desc);
 
       entry.appendChild(info);
@@ -144,7 +144,7 @@
     // of the CSV file. A row without a group falls back on its type.
     function groupOf(row) {
       if (row.group) return row.group;
-      return row.type === 'player character' ? 'Agents' : 'Other';
+      return row.type === 'player character' ? 'Agenterne' : 'Andre';
     }
 
     // One fold-out: a title bar that opens and closes the list of people
@@ -213,7 +213,7 @@
       })
       .catch(function () {
         document.getElementById('dp-container').innerHTML =
-          '<p style="color:#888">Could not load characters. Try refreshing.</p>';
+          '<p style="color:#888">Persongalleriet kunne ikke hentes. Prøv at genindlæse siden.</p>';
       });
   </script>
 

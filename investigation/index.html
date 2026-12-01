@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Investigation — Phoenix FBI Delta Green</title>
+  <title>Efterforskning | Phoenix FBI - Delta Green</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,27 +12,27 @@
   <canvas id="connect-canvas"></canvas>
 
   <!-- GM banner -->
-  <div id="gm-banner">GM MODE</div>
+  <div id="gm-banner">GM-TILSTAND</div>
 
   <!-- Toolbar (top-right) -->
   <div id="toolbar">
     <div id="toolbar-panel">
       <div class="toolbar-group" id="zoom-group">
-        <button class="tb-btn" id="btn-zoom-in"  title="Zoom in (+)">+</button>
-        <button class="tb-btn" id="btn-zoom-out" title="Zoom out (−)">−</button>
-        <button class="tb-btn" id="btn-fit"      title="Fit graph">⊡</button>
+        <button class="tb-btn" id="btn-zoom-in"  title="Zoom ind (+)">+</button>
+        <button class="tb-btn" id="btn-zoom-out" title="Zoom ud (−)">−</button>
+        <button class="tb-btn" id="btn-fit"      title="Vis det hele">⊡</button>
       </div>
       <div class="toolbar-group" id="labels-group">
-        <span class="tb-label">Edge labels</span>
+        <span class="tb-label">Tekst på edges</span>
         <label class="toggle">
           <input type="checkbox" id="toggle-labels" checked>
           <span class="toggle-slider"></span>
         </label>
       </div>
       <div class="toolbar-group font-group">
-        <span class="tb-label">Font size</span>
+        <span class="tb-label">Skriftstørrelse</span>
         <div class="font-row">
-          <span class="tb-label muted">Nodes</span>
+          <span class="tb-label muted">Noder</span>
           <button class="tb-btn" id="btn-node-font-down">−</button>
           <span class="tb-size" id="node-font-display">11</span>
           <button class="tb-btn" id="btn-node-font-up">+</button>
@@ -49,10 +49,10 @@
 
   <!-- Save bar (bottom-centre) -->
   <div id="save-bar">
-    <span id="save-status">No unsaved changes</span>
-    <button class="save-btn" id="btn-save">Save draft</button>
-    <button class="save-btn primary" id="btn-publish" style="display:none">Publish to master</button>
-    <button class="save-btn danger"  id="btn-load-draft" style="display:none">Load player draft</button>
+    <span id="save-status">Ingen ændringer</span>
+    <button class="save-btn" id="btn-save">Gem kladde</button>
+    <button class="save-btn primary" id="btn-publish" style="display:none">Udgiv som officiel version</button>
+    <button class="save-btn danger"  id="btn-load-draft" style="display:none">Hent spillernes kladde</button>
   </div>
 
   <!-- Context menu -->
@@ -64,7 +64,7 @@
       <h2 id="modal-title"></h2>
       <div id="modal-body"></div>
       <div class="modal-actions">
-        <button class="btn-cancel" id="modal-cancel">Cancel</button>
+        <button class="btn-cancel" id="modal-cancel">Annuller</button>
         <button class="btn-confirm" id="modal-confirm">OK</button>
       </div>
     </div>

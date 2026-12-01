@@ -8,9 +8,9 @@ var AUTOSAVE_MS     = 3 * 60 * 1000; // 3 minutes
 
 var NODE_TYPES = {
   person:   { label: 'Person',   shape: 'ellipse',        color: '#7EB5D6' },
-  location: { label: 'Location', shape: 'round-rectangle', color: '#8DB48E' },
+  location: { label: 'Sted',     shape: 'round-rectangle', color: '#8DB48E' },
   handout:  { label: 'Handout',  shape: 'hexagon',        color: '#C4A882' },
-  object:   { label: 'Object',   shape: 'diamond',        color: '#C48FA0' },
+  object:   { label: 'Genstand', shape: 'diamond',        color: '#C48FA0' },
 };
 
 var NODE_COLORS  = ['#7EB5D6','#8DB48E','#C4A882','#C48FA0','#A8C4D6','#B8D6A8','#D6C4A8','#C4B8D6','#A8D6C4','#D6A8C4'];
@@ -50,12 +50,12 @@ function toast(msg, ms) {
 
 function markDirty() {
   dirty = true;
-  document.getElementById('save-status').textContent = 'Unsaved changes';
+  document.getElementById('save-status').textContent = 'Ændringer, der ikke er gemt';
 }
 
 function markClean(label) {
   dirty = false;
-  document.getElementById('save-status').textContent = label || 'Saved';
+  document.getElementById('save-status').textContent = label || 'Gemt';
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -302,10 +302,10 @@ function bindCyEvents() {
     });
     if (hitNode) {
       showCtxMenu(x, y, [
-        { label: 'Edit',    action: function() { openNodeModal(hitNode); } },
-        { label: 'Connect', action: function() { startConnectMode(hitNode.id()); } },
-        { label: 'Delete',  action: function() { deleteNode(hitNode); }, danger: true },
-        { label: 'Cancel',  action: function() {} },
+        { label: 'Rediger', action: function() { openNodeModal(hitNode); } },
+        { label: 'Forbind', action: function() { startConnectMode(hitNode.id()); } },
+        { label: 'Slet',    action: function() { deleteNode(hitNode); }, danger: true },
+        { label: 'Annuller', action: function() {} },
       ]);
       return;
     }
@@ -318,9 +318,9 @@ function bindCyEvents() {
     });
     if (hitEdge) {
       showCtxMenu(x, y, [
-        { label: 'Edit edge',   action: function() { openEdgeModal(null, null, hitEdge); } },
-        { label: 'Delete edge', action: function() { deleteEdge(hitEdge); }, danger: true },
-        { label: 'Cancel',      action: function() {} },
+        { label: 'Rediger edge', action: function() { openEdgeModal(null, null, hitEdge); } },
+        { label: 'Slet edge',    action: function() { deleteEdge(hitEdge); }, danger: true },
+        { label: 'Annuller',    action: function() {} },
       ]);
       return;
     }
@@ -329,8 +329,8 @@ function bindCyEvents() {
     var pan = cy.pan(), zoom = cy.zoom();
     var graphPos = { x: (x - pan.x) / zoom, y: (y - pan.y) / zoom };
     showCtxMenu(x, y, [
-      { label: 'Create node', action: function() { openNodeModal(null, graphPos); } },
-      { label: 'Cancel',      action: function() {} },
+      { label: 'Opret node', action: function() { openNodeModal(null, graphPos); } },
+      { label: 'Annuller',    action: function() {} },
     ]);
   });
 
@@ -402,7 +402,7 @@ document.getElementById('btn-edge-font-down').addEventListener('click', function
    Node CRUD
 ───────────────────────────────────────────────────────────── */
 function deleteNode(node) {
-  if (!confirm('Delete node "' + node.data('name') + '"?')) return;
+  if (!confirm('Vil du slette noden "' + node.data('name') + '"?')) return;
   node.connectedEdges().remove();
   node.remove();
   markDirty();
@@ -485,7 +485,7 @@ function initRefField(inputId, dropdownId, clearId, initialValue, onChange) {
     var groups = getGroups(query);
     dropdown.innerHTML = '';
     var hasAny = false;
-    var TYPE_LABELS = { character: 'Characters', session: 'Sessions', media: 'Media' };
+    var TYPE_LABELS = { character: 'Personer', session: 'Sessions', media: 'Materiale' };
     Object.keys(groups).forEach(function(type) {
       var label = document.createElement('div');
       label.className = 'ref-group-label';
@@ -540,31 +540,31 @@ function openNodeModal(existingNode, graphPos) {
   }).join('');
 
   var html = [
-    '<div class="form-field required"><label>Name</label>',
-    '<input type="text" id="f-name" value="' + esc(data.name || '') + '" placeholder="Node name"></div>',
+    '<div class="form-field required"><label>Navn</label>',
+    '<input type="text" id="f-name" value="' + esc(data.name || '') + '" placeholder="Nodens navn"></div>',
 
     '<div class="form-field required"><label>Type</label>',
     '<select id="f-type">' + typeOptions + '</select></div>',
 
-    '<div class="form-field"><label>Color</label>',
+    '<div class="form-field"><label>Farve</label>',
     '<div class="color-palette" id="f-color-palette"></div></div>',
 
-    '<div class="form-field"><label>Website reference</label>',
+    '<div class="form-field"><label>Link til hjemmesiden</label>',
     '<div class="ref-wrap">',
-    '<input type="text" id="f-ref-input" placeholder="Search…" autocomplete="off">',
+    '<input type="text" id="f-ref-input" placeholder="Søg…" autocomplete="off">',
     '<div class="ref-dropdown" id="f-ref-dropdown"></div>',
     '</div>',
-    '<span class="ref-clear" id="f-ref-clear">✕ Clear</span></div>',
+    '<span class="ref-clear" id="f-ref-clear">✕ Ryd</span></div>',
 
-    '<div class="form-field"><label>Notes</label>',
+    '<div class="form-field"><label>Noter</label>',
     '<textarea id="f-notes">' + esc(data.notes || '') + '</textarea></div>',
   ].join('');
 
-  openModal(existingNode ? 'Edit Node' : 'Create Node', html).then(function(result) {
+  openModal(existingNode ? 'Rediger node' : 'Opret node', html).then(function(result) {
     if (!result) return;
     var name = document.getElementById('f-name').value.trim();
     var type = document.getElementById('f-type').value;
-    if (!name || !type) { toast('Name and type are required.'); return; }
+    if (!name || !type) { toast('Navn og type skal udfyldes.'); return; }
 
     var label = name.length > 12 ? name.slice(0, 11) + '…' : name;
     var refObj = getSelectedRef();
@@ -627,26 +627,26 @@ function openEdgeModal(sourceId, targetId, existingEdge) {
   var selectedDir       = data.direction || 'forward';
 
   var html = [
-    '<div class="form-field required"><label>Relationship label</label>',
-    '<input type="text" id="e-label" value="' + esc(data.label || '') + '" placeholder="e.g. husband, found at, suspect…"></div>',
+    '<div class="form-field required"><label>Tekst på edgen</label>',
+    '<input type="text" id="e-label" value="' + esc(data.label || '') + '" placeholder="f.eks. ægtemand, fundet ved, mistænkt…"></div>',
 
-    '<div class="form-field required"><label>Direction</label>',
+    '<div class="form-field required"><label>Retning</label>',
     '<div class="direction-group">',
-    '<div class="dir-opt' + (selectedDir === 'none'    ? ' selected' : '') + '" data-dir="none">None ●—●</div>',
-    '<div class="dir-opt' + (selectedDir === 'forward' ? ' selected' : '') + '" data-dir="forward">Forward ●→●</div>',
-    '<div class="dir-opt' + (selectedDir === 'both'    ? ' selected' : '') + '" data-dir="both">Both ●↔●</div>',
+    '<div class="dir-opt' + (selectedDir === 'none'    ? ' selected' : '') + '" data-dir="none">Ingen ●─●</div>',
+    '<div class="dir-opt' + (selectedDir === 'forward' ? ' selected' : '') + '" data-dir="forward">Én vej ●→●</div>',
+    '<div class="dir-opt' + (selectedDir === 'both'    ? ' selected' : '') + '" data-dir="both">Begge veje ●↔●</div>',
     '</div></div>',
 
-    '<div class="form-field"><label>Color</label>',
+    '<div class="form-field"><label>Farve</label>',
     '<div class="color-palette" id="e-color-palette"></div></div>',
   ].join('');
 
-  openModal(existingEdge ? 'Edit Edge' : 'Connect Nodes', html).then(function(result) {
+  openModal(existingEdge ? 'Rediger edge' : 'Forbind noder', html).then(function(result) {
     if (!result) return;
     var label = document.getElementById('e-label').value.trim();
-    if (!label) { toast('A relationship label is required.'); return; }
+    if (!label) { toast('En edge skal have en tekst.'); return; }
     var dir = document.querySelector('.dir-opt.selected');
-    if (!dir) { toast('Please select a direction.'); return; }
+    if (!dir) { toast('Vælg en retning.'); return; }
 
     if (existingEdge) {
       existingEdge.data({ label: label, direction: dir.dataset.dir, color: selectedEdgeColor });
@@ -733,43 +733,43 @@ function loadMasterGraph() {
 document.getElementById('btn-save').addEventListener('click', function() {
   var btn = this;
   btn.disabled = true;
-  btn.textContent = 'Saving…';
+  btn.textContent = 'Gemmer…';
   workerRequest('/save-draft', { graph: graphToJSON() })
     .then(function() {
-      markClean('Draft saved');
+      markClean('Kladden er gemt');
       try { localStorage.removeItem(AUTOSAVE_KEY); } catch(e) {}
-      toast('Draft saved to GitHub.');
+      toast('Kladden er gemt.');
     })
-    .catch(function(err) { toast('Save failed: ' + err.message); })
-    .finally(function() { btn.disabled = false; btn.textContent = 'Save draft'; });
+    .catch(function(err) { toast('Kladden kunne ikke gemmes: ' + err.message); })
+    .finally(function() { btn.disabled = false; btn.textContent = 'Gem kladde'; });
 });
 
 // GM: publish draft → master
 document.getElementById('btn-publish').addEventListener('click', function() {
   if (!gmMode) return;
-  if (!confirm('Publish the current player draft as the new master graph?')) return;
+  if (!confirm('Vil du udgive spillernes kladde som den nye officielle version?')) return;
   var btn = this;
   btn.disabled = true;
-  btn.textContent = 'Publishing…';
+  btn.textContent = 'Udgiver…';
   workerRequest('/publish', {})
-    .then(function() { toast('Published to master graph.'); })
-    .catch(function(err) { toast('Publish failed: ' + err.message); })
-    .finally(function() { btn.disabled = false; btn.textContent = 'Publish to master'; });
+    .then(function() { toast('Udgivet som officiel version.'); })
+    .catch(function(err) { toast('Kladden kunne ikke udgives: ' + err.message); })
+    .finally(function() { btn.disabled = false; btn.textContent = 'Udgiv som officiel version'; });
 });
 
 // GM: load draft for review
 document.getElementById('btn-load-draft').addEventListener('click', function() {
-  if (!confirm('Load the player draft? This will replace your current view.')) return;
+  if (!confirm('Vil du hente spillernes kladde? Den erstatter det, du ser nu.')) return;
   fetch(WORKER_URL + '/read-draft', { method: 'GET' })
     .then(function(r) { return r.ok ? r.json() : null; })
     .then(function(obj) {
-      if (!obj) { toast('No player draft found.'); return; }
+      if (!obj) { toast('Der er ingen kladde fra spillerne.'); return; }
       cy.elements().remove();
       cy.add(jsonToElements(obj));
       cy.fit(undefined, 60);
-      toast('Player draft loaded.');
+      toast('Spillernes kladde er hentet.');
     })
-    .catch(function(err) { toast('Failed to load draft: ' + err.message); });
+    .catch(function(err) { toast('Kladden kunne ikke hentes: ' + err.message); });
 });
 
 /* ─────────────────────────────────────────────────────────────
@@ -778,7 +778,7 @@ document.getElementById('btn-load-draft').addEventListener('click', function() {
 function checkGMMode() {
   var params = new URLSearchParams(window.location.search);
   if (params.get('gm') !== 'true') return;
-  var passphrase = (prompt('GM passphrase:') || '').trim();
+  var passphrase = (prompt('GM-kodeord:') || '').trim();
   if (!passphrase) return;
   // Validate against worker
   fetch(WORKER_URL + '/gm-auth', {
@@ -786,14 +786,14 @@ function checkGMMode() {
     headers: { 'Content-Type': 'application/json', 'X-GM-Passphrase': passphrase },
     body: JSON.stringify({}),
   }).then(function(r) {
-    if (!r.ok) { alert('Wrong passphrase.'); return; }
+    if (!r.ok) { alert('Forkert kodeord.'); return; }
     gmMode = true;
     gmPassphrase = passphrase;
     document.getElementById('gm-banner').style.display = 'block';
     document.getElementById('btn-publish').style.display = '';
     document.getElementById('btn-load-draft').style.display = '';
-    toast('GM mode active.');
-  }).catch(function() { alert('Could not verify passphrase. Check Worker URL.'); });
+    toast('GM-tilstand er slået til.');
+  }).catch(function() { alert('Kodeordet kunne ikke kontrolleres. Tjek adressen til Worker-programmet.'); });
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -830,16 +830,16 @@ function boot() {
     var useAutosave = false;
     if (autosaved && autosaved.graph) {
       useAutosave = confirm(
-        'An autosaved session was found from ' +
-        new Date(autosaved.ts).toLocaleString() +
-        '.\nResume from autosave? (Cancel to load the master graph)'
+        'Der ligger en automatisk gemt kladde fra ' +
+        new Date(autosaved.ts).toLocaleString('da-DK') +
+        '.\nVil du fortsætte fra den? (Annuller henter den officielle version)'
       );
     }
 
     var elements = jsonToElements(useAutosave ? autosaved.graph : masterGraph);
     initCytoscape(elements);
     if (useAutosave) markDirty();
-    else markClean('Loaded from master');
+    else markClean('Hentet fra den officielle version');
   });
 }
 

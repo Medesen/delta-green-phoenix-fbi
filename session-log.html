@@ -1,49 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Session Log — Phoenix FBI - Delta Green</title>
+  <title>Session | Phoenix FBI - Delta Green</title>
   <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
   <div id="header">
     <h1>Phoenix FBI - Delta Green</h1>
-    <span class="subtitle">A Delta Green Campaign</span>
+    <span class="subtitle">En Delta Green-kampagne</span>
   </div>
 
   <div id="page">
     <div id="sidebar">
       <nav>
         <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="dramatis-personae.html">Dramatis Personae</a></li>
-          <li><a href="session-logs.html" class="active">Session Logs</a></li>
+          <li><a href="index.html">Forside</a></li>
+          <li><a href="dramatis-personae.html">Persongalleri</a></li>
+          <li><a href="session-logs.html" class="active">Sessions</a></li>
           <li><a href="handouts.html">Handouts</a></li>
-          <li><a href="locations.html">Locations</a></li>
-          <li><a href="objects.html">Objects</a></li>
-          <li><a href="maps.html">Maps</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Investigation</a></li>
+          <li><a href="locations.html">Steder</a></li>
+          <li><a href="objects.html">Genstande</a></li>
+          <li><a href="maps.html">Kort</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskning</a></li>
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
-          <li><a href="miscellaneous.html">Miscellaneous</a></li>
+          <li><a href="miscellaneous.html">Diverse</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
       <div id="search-box">
-        <input type="text" id="search-input" placeholder="Search…" autocomplete="off">
+        <input type="text" id="search-input" placeholder="Søg…" autocomplete="off">
         <div id="search-dropdown" class="search-dropdown"></div>
       </div>
     </div>
 
     <div id="content">
-      <h2>Loading…</h2>
+      <h2>Indlæser…</h2>
       <div id="log-body"></div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
-  <script src="search.js"></script>
+  <script src="search.js?v=2"></script>
   <script>
     var REPO = 'Medesen/delta-green-phoenix-fbi';
     var RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';
@@ -65,21 +65,21 @@
     var body   = document.getElementById('log-body');
 
     if (!log) {
-      h2.textContent = 'No log specified';
-      body.innerHTML = '<p style="color:#888">No session log was specified in the URL.</p>';
+      h2.textContent = 'Ingen session valgt';
+      body.innerHTML = '<p style="color:#888">Linket peger ikke på nogen session.</p>';
     } else {
       fetch(RAW + 'assets/session_logs/' + encodeURIComponent(log))
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then(function (text) {
           var parsed = parseFrontmatter(text);
           var title  = parsed.meta.title || log.replace(/\.md$/, '');
-          document.title = title + ' — Phoenix FBI - Delta Green';
+          document.title = title + ' | Phoenix FBI - Delta Green';
           h2.textContent  = title;
           body.innerHTML  = marked.parse(parsed.body);
         })
         .catch(function () {
-          h2.textContent = 'Error';
-          body.innerHTML = '<p style="color:#888">Could not load this session log. Try refreshing.</p>';
+          h2.textContent = 'Fejl';
+          body.innerHTML = '<p style="color:#888">Sessionen kunne ikke hentes. Prøv at genindlæse siden.</p>';
         });
     }
   </script>

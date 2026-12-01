@@ -167,7 +167,7 @@
     var history = [];
 
     function loadFolder(folder) {
-      containerEl.innerHTML = '<p>Loading...</p>';
+      containerEl.innerHTML = '<p>Indlæser…</p>';
 
       Promise.all([
         fetchIgnoreList(folder),
@@ -207,7 +207,7 @@
           if (history.length > 0) {
             var backP = document.createElement('p');
             var backA = document.createElement('a');
-            backA.href = '#'; backA.textContent = '← Back';
+            backA.href = '#'; backA.textContent = '← Tilbage';
             backA.style.fontSize = '0.9rem';
             backA.addEventListener('click', function (e) {
               e.preventDefault();
@@ -218,7 +218,7 @@
           }
 
           if (visible.length === 0) {
-            containerEl.appendChild(document.createTextNode('Nothing here yet.'));
+            containerEl.appendChild(document.createTextNode('Her er ikke noget endnu.'));
             return;
           }
 
@@ -248,7 +248,7 @@
         });
 
       }).catch(function () {
-        containerEl.innerHTML = '<p style="color:#888">Could not load content. Try refreshing.</p>';
+        containerEl.innerHTML = '<p style="color:#888">Indholdet kunne ikke hentes. Prøv at genindlæse siden.</p>';
       });
     }
 

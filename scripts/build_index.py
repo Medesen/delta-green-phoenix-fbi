@@ -8,8 +8,8 @@ from urllib.parse import quote
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+MONTHS = ['januar', 'februar', 'marts', 'april', 'maj', 'juni',
+          'juli', 'august', 'september', 'oktober', 'november', 'december']
 
 
 def parse_frontmatter(text):
@@ -43,8 +43,8 @@ def parse_session_filename(name):
     if not m:
         return name.replace('.md', '')
     return (
-        f"Session {int(m.group(1))} — "
-        f"{int(m.group(4))} {MONTHS[int(m.group(3)) - 1]} {m.group(2)}"
+        f"Session {int(m.group(1))}, spillet "
+        f"{int(m.group(4))}. {MONTHS[int(m.group(3)) - 1]} {m.group(2)}"
     )
 
 
