@@ -1,1 +1,901 @@
-{"nodes":[],"edges":[]}
+{
+ "nodes": [
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-trina",
+    "name": "Trina Phillips",
+    "label": "Trina Phillips",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#trina-phillips",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Trina Phillips (20), offer",
+     "url": "dramatis-personae.html#trina-phillips"
+    },
+    "notes": "Ofret, 20 \u00e5r. Fundet d\u00f8d ved ettiden natten til onsdag den 11. juni 1997. Det ligner kv\u00e6lning. Boede p\u00e5 Fort McDowell-reservatet med sin familie."
+   },
+   "position": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-lenora",
+    "name": "Lenora",
+    "label": "Lenora",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#lenora",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Lenora, Trina Phillips' mor",
+     "url": "dramatis-personae.html#lenora"
+    },
+    "notes": "Trinas mor. Arbejder p\u00e5 et plejehjem i Fountain Hills og st\u00e5r op f\u00f8r fem. Har ikke f\u00e5et beskeden endnu."
+   },
+   "position": {
+    "x": -300,
+    "y": -60
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-russell",
+    "name": "Clifford Russell",
+    "label": "Clifford Russell",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#clifford-russell",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Clifford Russell, Trina Phillips' stedfar",
+     "url": "dramatis-personae.html#clifford-russell"
+    },
+    "notes": "Trinas stedfar. H\u00f8rer til p\u00e5 Fort McDowell. Bor med Lenora og to sm\u00e5 b\u00f8rn fem minutter p\u00e5 den anden side af kasinoet."
+   },
+   "position": {
+    "x": -300,
+    "y": 140
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-san-carlos",
+    "name": "San Carlos",
+    "label": "San Carlos",
+    "type": "location",
+    "color": "#8DB48E",
+    "website_ref": "locations.html#san-carlos",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "San Carlos (Indianerreservater)",
+     "url": "locations.html#san-carlos"
+    },
+    "notes": "Apache-reservat omkring 160 kilometer \u00f8st for Phoenix."
+   },
+   "position": {
+    "x": -520,
+    "y": -300
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-dotties",
+    "name": "Dottie's diner",
+    "label": "Dottie's diner",
+    "type": "location",
+    "color": "#8DB48E",
+    "website_ref": "locations.html#fountain-hills-og-dotties-diner",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "Fountain Hills og Dottie's diner (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "locations.html#fountain-hills-og-dotties-diner"
+    },
+    "notes": "P\u00e5 Saguaro Boulevard i Fountain Hills. Trinas arbejdsplads. Hun havde stadig sin skjorte derfra p\u00e5."
+   },
+   "position": {
+    "x": -80,
+    "y": -330
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-pickup",
+    "name": "Trinas pickup",
+    "label": "Trinas pickup",
+    "type": "object",
+    "color": "#C48FA0",
+    "website_ref": "objects.html#trina-phillips-pickup",
+    "website_ref_obj": {
+     "type": "object",
+     "title": "Trina Phillips' pickup (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "objects.html#trina-phillips-pickup"
+    },
+    "notes": "Bl\u00e5 Ford Ranger. Fundet afl\u00e5st p\u00e5 dinerens parkeringsplads."
+   },
+   "position": {
+    "x": 170,
+    "y": -400
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-noegler",
+    "name": "N\u00f8glebundtet",
+    "label": "N\u00f8glebundtet",
+    "type": "object",
+    "color": "#C48FA0",
+    "website_ref": "objects.html#nglebundtet",
+    "website_ref_obj": {
+     "type": "object",
+     "title": "N\u00f8glebundtet (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "objects.html#nglebundtet"
+    },
+    "notes": "L\u00e5 p\u00e5 jorden ved pickuppens f\u00f8rerd\u00f8r."
+   },
+   "position": {
+    "x": 400,
+    "y": -460
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-sheriff",
+    "name": "Sheriffens kontor",
+    "label": "Sheriffens kontor",
+    "type": "organisation",
+    "color": "#C4B8D6",
+    "website_ref": "locations.html#maricopa-county-sheriffs-office-mcso",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "Maricopa County Sheriff's Office (MCSO) (Maricopa County)",
+     "url": "locations.html#maricopa-county-sheriffs-office-mcso"
+    },
+    "notes": "Maricopa County Sheriff's Office. Fountain Hills h\u00f8rer under sheriffen. Hans efterforskere er p\u00e5 vej til dineren."
+   },
+   "position": {
+    "x": 40,
+    "y": -580
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-findested",
+    "name": "Findestedet ved Beeline Highway",
+    "label": "Findestedet ved Beeline Highway",
+    "type": "location",
+    "color": "#8DB48E",
+    "website_ref": "locations.html#findestedet-ved-beeline-highway",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "Findestedet ved Beeline Highway (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "locations.html#findestedet-ved-beeline-highway"
+    },
+    "notes": "En jordvej ned til en afl\u00e5st l\u00e5ge, godt tre kilometer efter kasinoet. Sergent Jones tror, at hun er dr\u00e6bt et andet sted."
+   },
+   "position": {
+    "x": 460,
+    "y": 0
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-taske",
+    "name": "Trinas taske",
+    "label": "Trinas taske",
+    "type": "object",
+    "color": "#C48FA0",
+    "website_ref": "objects.html#trinas-taske",
+    "website_ref_obj": {
+     "type": "object",
+     "title": "Trinas taske (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "objects.html#trinas-taske"
+    },
+    "notes": "Stod oprejst ved siden af liget, \u00bbstillet frem\u00ab. Betjent Hendricks l\u00f8ftede den klokken 01.29 for at l\u00e6se k\u00f8rekortet."
+   },
+   "position": {
+    "x": 230,
+    "y": -150
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-taeppe",
+    "name": "Det gr\u00e5 t\u00e6ppe",
+    "label": "Det gr\u00e5 t\u00e6ppe",
+    "type": "object",
+    "color": "#C48FA0",
+    "website_ref": "objects.html#det-gr-tppe",
+    "website_ref_obj": {
+     "type": "object",
+     "title": "Det gr\u00e5 t\u00e6ppe (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "objects.html#det-gr-tppe"
+    },
+    "notes": "Fra sergent Jones' patruljevogn. Har afsat fibre p\u00e5 hende og visket spor ud."
+   },
+   "position": {
+    "x": 230,
+    "y": 170
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-hjulspor",
+    "name": "Hjulsporene",
+    "label": "Hjulsporene",
+    "type": "object",
+    "color": "#C48FA0",
+    "website_ref": "objects.html#hjulsporene",
+    "website_ref_obj": {
+     "type": "object",
+     "title": "Hjulsporene (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "objects.html#hjulsporene"
+    },
+    "notes": "To s\u00e6t. Det korte g\u00e5r et stykke ind og ud igen. Det lange g\u00e5r helt ned til l\u00e5gen, hvor bilen har vendt."
+   },
+   "position": {
+    "x": 740,
+    "y": 200
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-fodspor",
+    "name": "Fodspor og sl\u00e6bespor",
+    "label": "Fodspor og sl\u00e6bespor",
+    "type": "object",
+    "color": "#C48FA0",
+    "website_ref": "objects.html#fodspor-og-slbespor",
+    "website_ref_obj": {
+     "type": "object",
+     "title": "Fodspor og sl\u00e6bespor (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "objects.html#fodspor-og-slbespor"
+    },
+    "notes": "To sl\u00e6bespor fra h\u00e6le, og fodspor i st\u00f8rrelse 9 eller 10 fra en arbejdsst\u00f8vle. En anden r\u00e6kke fodspor passer med avischauff\u00f8rens forklaring."
+   },
+   "position": {
+    "x": 640,
+    "y": 340
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-fotos",
+    "name": "Robertas fotografier",
+    "label": "Robertas fotografier",
+    "type": "object",
+    "color": "#C48FA0",
+    "website_ref": "objects.html#robertas-fotografier",
+    "website_ref_obj": {
+     "type": "object",
+     "title": "Robertas fotografier (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "objects.html#robertas-fotografier"
+    },
+    "notes": "Viser, hvor tingene ligger i forhold til hinanden. Ikke skarpe nok til at sammenligne d\u00e6kspor."
+   },
+   "position": {
+    "x": 300,
+    "y": 330
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-oakes",
+    "name": "Oakes",
+    "label": "Oakes",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#oakes",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Oakes, avischauff\u00f8r",
+     "url": "dramatis-personae.html#oakes"
+    },
+    "notes": "Avischauff\u00f8r. Fandt hende ved ettiden. Agenterne har ikke talt med ham endnu."
+   },
+   "position": {
+    "x": 700,
+    "y": -230
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-kasino",
+    "name": "Fort McDowell-kasinoet",
+    "label": "Fort McDowell-kasinoet",
+    "type": "location",
+    "color": "#8DB48E",
+    "website_ref": "locations.html#fort-mcdowellkasinoet",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "Fort McDowell-kasinoet (Sag 01 - Beeline Highway-drabssagen)",
+     "url": "locations.html#fort-mcdowellkasinoet"
+    },
+    "notes": "Ved Beeline Highway, lige f\u00f8r broen over Verde River."
+   },
+   "position": {
+    "x": 960,
+    "y": -150
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-fort-mcdowell",
+    "name": "Fort McDowell",
+    "label": "Fort McDowell",
+    "type": "location",
+    "color": "#8DB48E",
+    "website_ref": "locations.html#fort-mcdowell",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "Fort McDowell (Indianerreservater)",
+     "url": "locations.html#fort-mcdowell"
+    },
+    "notes": "Reservatet. Trina boede her med sin familie."
+   },
+   "position": {
+    "x": 980,
+    "y": 120
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-jones",
+    "name": "Milton Jones",
+    "label": "Milton Jones",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#milton-jones",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Milton Jones, sergent ved Fort McDowells politi",
+     "url": "dramatis-personae.html#milton-jones"
+    },
+    "notes": "Sergent. Genkendte hende p\u00e5 stedet. K\u00f8rer foran agenterne ud til familien klokken 04.00."
+   },
+   "position": {
+    "x": 100,
+    "y": 420
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-hendricks",
+    "name": "Troy Hendricks",
+    "label": "Troy Hendricks",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#troy-hendricks",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Troy Hendricks (f\u00f8rst i 30'erne), betjent ved Fort McDowells politi",
+     "url": "dramatis-personae.html#troy-hendricks"
+    },
+    "notes": "Betjent. Ved liget klokken 01.16. F\u00f8rer loggen ved afsp\u00e6rringen."
+   },
+   "position": {
+    "x": 480,
+    "y": 520
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-farnsworth",
+    "name": "Doug Farnsworth",
+    "label": "Doug Farnsworth",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#doug-farnsworth",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Doug Farnsworth, chef for Fort McDowells politi",
+     "url": "dramatis-personae.html#doug-farnsworth"
+    },
+    "notes": "Politichef i to m\u00e5neder. Vil h\u00f8re tingene fra agenterne, f\u00f8r han h\u00f8rer dem i fjernsynet."
+   },
+   "position": {
+    "x": 300,
+    "y": 680
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-fm-politi",
+    "name": "Fort McDowells politi",
+    "label": "Fort McDowells politi",
+    "type": "organisation",
+    "color": "#C4B8D6",
+    "website_ref": "",
+    "website_ref_obj": null,
+    "notes": "Reservatets eget politi, tre uger gammelt. Det holder findestedet og vejen."
+   },
+   "position": {
+    "x": 560,
+    "y": 720
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-cantu",
+    "name": "Lupe Cantu",
+    "label": "Lupe Cantu",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#lupe-cantu",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Lupe Cantu, efterforsker ved retsmedicinerens kontor i Maricopa County",
+     "url": "dramatis-personae.html#lupe-cantu"
+    },
+    "notes": "Kun hun m\u00e5 r\u00f8re ved liget. G\u00e5r f\u00f8rst ind, n\u00e5r FBI's fotograf er f\u00e6rdig med jorden."
+   },
+   "position": {
+    "x": -180,
+    "y": 330
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-retsmediciner",
+    "name": "Retsmedicinerens kontor",
+    "label": "Retsmedicinerens kontor",
+    "type": "organisation",
+    "color": "#C4B8D6",
+    "website_ref": "locations.html#maricopa-county-medical-examiners-office",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "Maricopa County Medical Examiner's Office (Maricopa County)",
+     "url": "locations.html#maricopa-county-medical-examiners-office"
+    },
+    "notes": "Maricopa County Medical Examiner's Office i Phoenix. Her bliver hun obduceret."
+   },
+   "position": {
+    "x": -420,
+    "y": 440
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-honanie",
+    "name": "Clayton Honanie",
+    "label": "Clayton Honanie",
+    "type": "person",
+    "color": "#7EB5D6",
+    "website_ref": "dramatis-personae.html#clayton-honanie",
+    "website_ref_obj": {
+     "type": "character",
+     "title": "Clayton Honanie, Special Agent, Bureau of Indian Affairs (BIA)",
+     "url": "dramatis-personae.html#clayton-honanie"
+    },
+    "notes": "BIA's agent p\u00e5 sagen. Agenterne har ikke talt med ham endnu."
+   },
+   "position": {
+    "x": 700,
+    "y": -480
+   }
+  },
+  {
+   "group": "nodes",
+   "data": {
+    "id": "sag01-bia",
+    "name": "BIA",
+    "label": "BIA",
+    "type": "organisation",
+    "color": "#C4B8D6",
+    "website_ref": "locations.html#bureau-of-indian-affairs-bia",
+    "website_ref_obj": {
+     "type": "location",
+     "title": "Bureau of Indian Affairs (BIA) (Andre f\u00f8derale enheder & kontorer)",
+     "url": "locations.html#bureau-of-indian-affairs-bia"
+    },
+    "notes": "Bureau of Indian Affairs. Arbejder sammen med FBI om sagen."
+   },
+   "position": {
+    "x": 940,
+    "y": -520
+   }
+  }
+ ],
+ "edges": [
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-lenora--sag01-trina",
+    "source": "sag01-lenora",
+    "target": "sag01-trina",
+    "label": "mor til",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-russell--sag01-trina",
+    "source": "sag01-russell",
+    "target": "sag01-trina",
+    "label": "stedfar til",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-lenora--sag01-russell",
+    "source": "sag01-lenora",
+    "target": "sag01-russell",
+    "label": "bor sammen",
+    "direction": "none",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-lenora--sag01-san-carlos",
+    "source": "sag01-lenora",
+    "target": "sag01-san-carlos",
+    "label": "kommer fra",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-trina--sag01-san-carlos",
+    "source": "sag01-trina",
+    "target": "sag01-san-carlos",
+    "label": "medlem af stammen",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-trina--sag01-dotties",
+    "source": "sag01-trina",
+    "target": "sag01-dotties",
+    "label": "servitrice",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-trina--sag01-pickup",
+    "source": "sag01-trina",
+    "target": "sag01-pickup",
+    "label": "hendes bil",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-pickup--sag01-dotties",
+    "source": "sag01-pickup",
+    "target": "sag01-dotties",
+    "label": "st\u00e5r afl\u00e5st p\u00e5 parkeringspladsen",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-noegler--sag01-pickup",
+    "source": "sag01-noegler",
+    "target": "sag01-pickup",
+    "label": "l\u00e5 ved f\u00f8rerd\u00f8ren",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-sheriff--sag01-pickup",
+    "source": "sag01-sheriff",
+    "target": "sag01-pickup",
+    "label": "fandt den og holder vagt",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-sheriff--sag01-dotties",
+    "source": "sag01-sheriff",
+    "target": "sag01-dotties",
+    "label": "politiet her",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-trina--sag01-findested",
+    "source": "sag01-trina",
+    "target": "sag01-findested",
+    "label": "fundet d\u00f8d her",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-oakes--sag01-findested",
+    "source": "sag01-oakes",
+    "target": "sag01-findested",
+    "label": "fandt hende ved ettiden",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-oakes--sag01-kasino",
+    "source": "sag01-oakes",
+    "target": "sag01-kasino",
+    "label": "sidder og venter",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-oakes--sag01-hjulspor",
+    "source": "sag01-oakes",
+    "target": "sag01-hjulspor",
+    "label": "det korte s\u00e6t? (Robertas g\u00e6t)",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-hjulspor--sag01-findested",
+    "source": "sag01-hjulspor",
+    "target": "sag01-findested",
+    "label": "i st\u00f8vet p\u00e5 jordvejen",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-fodspor--sag01-findested",
+    "source": "sag01-fodspor",
+    "target": "sag01-findested",
+    "label": "ved liget",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-fotos--sag01-findested",
+    "source": "sag01-fotos",
+    "target": "sag01-findested",
+    "label": "viser stedet",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-taske--sag01-trina",
+    "source": "sag01-taske",
+    "target": "sag01-trina",
+    "label": "hendes",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-taske--sag01-findested",
+    "source": "sag01-taske",
+    "target": "sag01-findested",
+    "label": "stod ved siden af liget",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-taeppe--sag01-trina",
+    "source": "sag01-taeppe",
+    "target": "sag01-trina",
+    "label": "lagt over hende",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-jones--sag01-taeppe",
+    "source": "sag01-jones",
+    "target": "sag01-taeppe",
+    "label": "hans, lagt over kl. 01.55",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-jones--sag01-trina",
+    "source": "sag01-jones",
+    "target": "sag01-trina",
+    "label": "har kendt hende, siden hun var 11",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-hendricks--sag01-findested",
+    "source": "sag01-hendricks",
+    "target": "sag01-findested",
+    "label": "f\u00f8rste betjent p\u00e5 stedet",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-hendricks--sag01-fm-politi",
+    "source": "sag01-hendricks",
+    "target": "sag01-fm-politi",
+    "label": "betjent",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-jones--sag01-fm-politi",
+    "source": "sag01-jones",
+    "target": "sag01-fm-politi",
+    "label": "sergent",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-farnsworth--sag01-fm-politi",
+    "source": "sag01-farnsworth",
+    "target": "sag01-fm-politi",
+    "label": "chef",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-fm-politi--sag01-fort-mcdowell",
+    "source": "sag01-fm-politi",
+    "target": "sag01-fort-mcdowell",
+    "label": "reservatets politi",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-findested--sag01-fort-mcdowell",
+    "source": "sag01-findested",
+    "target": "sag01-fort-mcdowell",
+    "label": "ligger p\u00e5 reservatet",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-kasino--sag01-fort-mcdowell",
+    "source": "sag01-kasino",
+    "target": "sag01-fort-mcdowell",
+    "label": "stammens kasino",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-cantu--sag01-retsmediciner",
+    "source": "sag01-cantu",
+    "target": "sag01-retsmediciner",
+    "label": "efterforsker",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-cantu--sag01-trina",
+    "source": "sag01-cantu",
+    "target": "sag01-trina",
+    "label": "k\u00f8rer hende til Phoenix",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-honanie--sag01-bia",
+    "source": "sag01-honanie",
+    "target": "sag01-bia",
+    "label": "Special Agent",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  },
+  {
+   "group": "edges",
+   "data": {
+    "id": "e-sag01-honanie--sag01-findested",
+    "source": "sag01-honanie",
+    "target": "sag01-findested",
+    "label": "inde ved liget kl. 02.45",
+    "direction": "forward",
+    "color": "#111111"
+   }
+  }
+ ]
+}

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Steder | Phoenix FBI - Delta Green</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Steder | Phoenix FBI - Violent Crime Squad</title>
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
   <div id="header">
-    <h1>Phoenix FBI - Delta Green</h1>
-    <span class="subtitle">En Delta Green-kampagne</span>
+    <h1>Phoenix FBI - Violent Crime Squad</h1>
+    <span class="subtitle">En investigativ kampagne i Arizona i 1997</span>
   </div>
 
   <div id="page">
@@ -24,9 +24,10 @@
           <li><a href="locations.html" class="active">Steder</a></li>
           <li><a href="objects.html">Genstande</a></li>
           <li><a href="maps.html">Kort</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskning</a></li>
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
+          <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
           <li><a href="miscellaneous.html">Diverse</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
@@ -38,15 +39,16 @@
 
     <div id="content">
       <h2>Steder</h2>
-      <div id="media-container"><p>Indlæser…</p></div>
+      <div id="entries"><p>Indlæser…</p></div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
-  <script src="media-loader.js?v=8"></script>
-  <script src="search.js?v=2"></script>
+  <script src="entries.js?v=3"></script>
+  <script src="autolink.js?v=1"></script>
+  <script src="search.js?v=4"></script>
   <script>
-    initMediaSection('assets/locations', document.getElementById('media-container'));
+    initEntryPage('content/steder.md', document.getElementById('entries'));
   </script>
 
 </body>

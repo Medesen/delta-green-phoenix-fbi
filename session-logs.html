@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sessions | Phoenix FBI - Delta Green</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Sessions | Phoenix FBI - Violent Crime Squad</title>
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
   <div id="header">
-    <h1>Phoenix FBI - Delta Green</h1>
-    <span class="subtitle">En Delta Green-kampagne</span>
+    <h1>Phoenix FBI - Violent Crime Squad</h1>
+    <span class="subtitle">En investigativ kampagne i Arizona i 1997</span>
   </div>
 
   <div id="page">
@@ -24,9 +24,10 @@
           <li><a href="locations.html">Steder</a></li>
           <li><a href="objects.html">Genstande</a></li>
           <li><a href="maps.html">Kort</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskning</a></li>
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
+          <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
           <li><a href="miscellaneous.html">Diverse</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
@@ -42,7 +43,7 @@
     </div>
   </div>
 
-  <script src="search.js?v=2"></script>
+  <script src="search.js?v=4"></script>
   <script>
     var REPO   = 'Medesen/delta-green-phoenix-fbi';
     var FOLDER = 'assets/session_logs';
@@ -50,8 +51,7 @@
     function parseFilename(name) {
       var m = name.match(/^(\d+)_session_log_(\d{4})-(\d{2})-(\d{2})\.md$/);
       if (!m) return name.replace('.md', '');
-      var months = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
-      return 'Session ' + parseInt(m[1]) + ', spillet ' + parseInt(m[4]) + '. ' + months[parseInt(m[3])-1] + ' ' + m[2];
+      return 'Session ' + ('0' + parseInt(m[1])).slice(-2) + ' (' + m[2] + '-' + m[3] + '-' + m[4] + ')';
     }
 
     function showList(files) {

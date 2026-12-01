@@ -532,3 +532,130 @@ body {
   border-radius: 3px;
   margin: 4px 0 14px;
 }
+
+/* ── Steder, Genstande and Alfabetsuppe ──
+   Fold-out categories (drawn like the ones in the Persongalleri), with one
+   box per entry inside them. */
+
+/* A line of introduction at the top of a category, or a note at its end. */
+#entries .person-group-body > p {
+  font-size: 0.9rem;
+  color: #a0a89a;
+  margin-bottom: 12px;
+}
+
+#entries .entry-card {
+  background: #1c1c1c;
+  border: 1px solid #2e2e2e;
+  border-radius: 3px;
+  padding: 10px 14px 2px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+#entries .entry-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  font-style: italic;
+  font-weight: normal;
+  color: #c8d8c0;
+}
+
+#entries .entry-card p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+/* A small picture beside an entry's text. */
+#entries .entry-card .entry-picture {
+  float: right;
+  width: 150px;
+  max-width: 35%;
+  margin: 2px 0 8px 14px;
+  border: 1px solid #2e2e2e;
+  border-radius: 3px;
+}
+
+/* A map or sketch, across the full width of the box. */
+#entries .entry-card .entry-map {
+  display: block;
+  max-width: 100%;
+  margin: 4px 0 10px;
+  border: 1px solid #2e2e2e;
+  border-radius: 3px;
+}
+
+/* Address lines and the like inside an entry. */
+#entries .entry-card ul {
+  margin: 0 0 8px 18px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+/* ── Automatic links and tags ── */
+/* A name in running text that leads to its entry. Kept quiet, because a
+   text can hold many of them: the words keep their colour and get a dotted
+   line beneath. */
+#content a.autolink {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted #5f7d58;
+}
+
+#content a.autolink:hover {
+  color: #c8d8c0;
+  text-decoration: none;
+  border-bottom: 1px solid #7a9e72;
+}
+
+/* The row of tags under an entry, a person or a search result. */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+  clear: both;
+}
+
+#content a.tag-chip {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: #7c8a76;
+  background: #171717;
+  border: 1px solid #2e2e2e;
+  border-radius: 9px;
+  padding: 0 7px;
+  text-decoration: none;
+}
+
+#content a.tag-chip:hover {
+  color: #c8d8c0;
+  border-color: #4a6741;
+  text-decoration: none;
+}
+
+#entries .entry-card .tag-list {
+  margin-top: 10px;
+}
+
+#log-body > .tag-list {
+  margin: 0 0 18px;
+}
+
+/* Search results, listed by kind. */
+.search-list li a {
+  font-size: 0.95rem;
+}
+
+.search-list .tag-list {
+  margin-top: 4px;
+}
+
+.search-dropdown-note {
+  float: right;
+  margin-left: 8px;
+  color: #666;
+  font-size: 0.72rem;
+}

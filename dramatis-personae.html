@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Persongalleri | Phoenix FBI - Delta Green</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <title>Persongalleri | Phoenix FBI - Violent Crime Squad</title>
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
   <div id="header">
-    <h1>Phoenix FBI - Delta Green</h1>
-    <span class="subtitle">En Delta Green-kampagne</span>
+    <h1>Phoenix FBI - Violent Crime Squad</h1>
+    <span class="subtitle">En investigativ kampagne i Arizona i 1997</span>
   </div>
 
   <div id="page">
@@ -24,9 +24,10 @@
           <li><a href="locations.html">Steder</a></li>
           <li><a href="objects.html">Genstande</a></li>
           <li><a href="maps.html">Kort</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskning</a></li>
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
+          <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
           <li><a href="miscellaneous.html">Diverse</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
@@ -42,7 +43,8 @@
     </div>
   </div>
 
-  <script src="search.js?v=2"></script>
+  <script src="autolink.js?v=1"></script>
+  <script src="search.js?v=4"></script>
   <script>
     var CSV_URL = 'https://raw.githubusercontent.com/Medesen/delta-green-phoenix-fbi/main/assets/dramatis_personae/dramatis_personae.csv';
 
@@ -135,6 +137,14 @@
       desc.className = 'person-description';
       desc.textContent = row.description || 'Ingen beskrivelse endnu.';
       info.appendChild(desc);
+
+      // The person's tags. A click on one lists everything with that tag.
+      var tags = window.renderTagList ? window.renderTagList(row.tag) : null;
+      if (tags) info.appendChild(tags);
+
+      // Names of other people, places, objects and abbreviations become
+      // links to their entries. The person's own name is left alone.
+      if (window.autolink) window.autolink(info, 'dramatis-personae.html#' + entry.id);
 
       entry.appendChild(info);
       return entry;

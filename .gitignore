@@ -3,5 +3,9 @@
 GitHub_fine-tuned_access_token_to_Cloudflare.txt
 Cloudflare_worker_passphrase.txt
 
-# Search index is built at deploy time
+# The two index files are built at deploy time
 search_index.json
+link_index.json
+
+# Working notes kept beside the site. Never publish them.
+HANDOFF_WEBPAGE.md

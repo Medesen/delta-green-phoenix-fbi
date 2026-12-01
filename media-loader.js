@@ -107,7 +107,11 @@
       a.href = url; a.target = '_blank'; a.rel = 'noopener';
       a.className = 'media-thumb-link';
       var img = document.createElement('img');
-      img.src = url; img.alt = caption;
+      // A very large picture can name a small preview of itself in the "thumb"
+      // column of metadata.csv. The thumbnail then shows the preview, and the
+      // links still open the full picture.
+      img.src = meta.thumb ? RAW + folder + '/' + encodeURIComponent(meta.thumb) : url;
+      img.alt = caption;
       a.appendChild(img);
       wrap.appendChild(a);
       var cap = document.createElement('div');

@@ -3,6 +3,7 @@
 ───────────────────────────────────────────────────────────── */
 var WORKER_URL      = 'https://dg-investigation-api.medesen.workers.dev';
 var SEARCH_INDEX_URL = 'https://medesen.github.io/delta-green-phoenix-fbi/search_index.json';
+var SITE_URL = 'https://medesen.github.io/delta-green-phoenix-fbi/';
 var AUTOSAVE_KEY    = 'dg_investigation_autosave';
 var AUTOSAVE_MS     = 3 * 60 * 1000; // 3 minutes
 
@@ -11,6 +12,7 @@ var NODE_TYPES = {
   location: { label: 'Sted',     shape: 'round-rectangle', color: '#8DB48E' },
   handout:  { label: 'Handout',  shape: 'hexagon',        color: '#C4A882' },
   object:   { label: 'Genstand', shape: 'diamond',        color: '#C48FA0' },
+  organisation: { label: 'Organisation', shape: 'octagon', color: '#C4B8D6' },
 };
 
 var NODE_COLORS  = ['#7EB5D6','#8DB48E','#C4A882','#C48FA0','#A8C4D6','#B8D6A8','#D6C4A8','#C4B8D6','#A8D6C4','#D6A8C4'];
@@ -97,8 +99,8 @@ function buildStyle(showLabels) {
         'text-halign': 'center',
         'font-size': nodeFontSize,
         'color': '#111',
-        'text-wrap': 'ellipsis',
-        'text-max-width': '70px',
+        'text-wrap': 'wrap',
+        'text-max-width': '76px',
         'width': 80,
         'height': 80,
         'shadow-blur': 8,
@@ -301,12 +303,20 @@ function bindCyEvents() {
       if (x >= bb.x1 && x <= bb.x2 && y >= bb.y1 && y <= bb.y2) hitNode = node;
     });
     if (hitNode) {
-      showCtxMenu(x, y, [
+      var nodeItems = [
         { label: 'Rediger', action: function() { openNodeModal(hitNode); } },
         { label: 'Forbind', action: function() { startConnectMode(hitNode.id()); } },
         { label: 'Slet',    action: function() { deleteNode(hitNode); }, danger: true },
         { label: 'Annuller', action: function() {} },
-      ]);
+      ];
+      // A node with a link to the website: open its entry there in a new tab.
+      var ref = hitNode.data('website_ref');
+      if (ref) {
+        nodeItems.unshift({ label: 'Åbn på hjemmesiden', action: function() {
+          window.open(/^https?:/.test(ref) ? ref : SITE_URL + ref, '_blank', 'noopener');
+        } });
+      }
+      showCtxMenu(x, y, nodeItems);
       return;
     }
 
@@ -485,7 +495,7 @@ function initRefField(inputId, dropdownId, clearId, initialValue, onChange) {
     var groups = getGroups(query);
     dropdown.innerHTML = '';
     var hasAny = false;
-    var TYPE_LABELS = { character: 'Personer', session: 'Sessions', media: 'Materiale' };
+    var TYPE_LABELS = { character: 'Personer', session: 'Sessions', location: 'Steder', object: 'Genstande', agency: 'Alfabetsuppe', media: 'Materiale' };
     Object.keys(groups).forEach(function(type) {
       var label = document.createElement('div');
       label.className = 'ref-group-label';
@@ -566,7 +576,7 @@ function openNodeModal(existingNode, graphPos) {
     var type = document.getElementById('f-type').value;
     if (!name || !type) { toast('Navn og type skal udfyldes.'); return; }
 
-    var label = name.length > 12 ? name.slice(0, 11) + '…' : name;
+    var label = name;   // the whole name; the style wraps it over several lines
     var refObj = getSelectedRef();
 
     if (existingNode) {
@@ -697,6 +707,41 @@ function jsonToElements(obj) {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   Repair of mangled letters
+───────────────────────────────────────────────────────────── */
+// The save service stores a graph correctly, but an older version of it reads
+// the file back one byte at a time. Every letter outside plain English then
+// arrives as two or three wrong ones: "Det grå tæppe" becomes "Det grÃ¥ tÃ¦ppe".
+// When the GM publishes a draft, the damage is saved and doubles.
+//
+// This puts such text right again. The mangled letters are the bytes of the
+// real text, so the bytes are read once more, as UTF-8. Text that is already
+// right does not form valid UTF-8 that way and is left exactly as it is, so
+// the repair is safe to run on everything, however often.
+function repairText(s) {
+  for (var round = 0; round < 4; round++) {
+    if (!/[\u0080-\u00ff]/.test(s) || /[\u0100-\uffff]/.test(s)) break;
+    var bytes = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+    var fixed;
+    try { fixed = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { break; }
+    if (fixed === s) break;
+    s = fixed;
+  }
+  return s;
+}
+
+function repairGraph(value) {
+  if (typeof value === 'string') return repairText(value);
+  if (Array.isArray(value)) return value.map(repairGraph);
+  if (value && typeof value === 'object') {
+    Object.keys(value).forEach(function(k) { value[k] = repairGraph(value[k]); });
+  }
+  return value;
+}
+
+/* ─────────────────────────────────────────────────────────────
    localStorage auto-save
 ───────────────────────────────────────────────────────────── */
 function autoSave() {
@@ -727,6 +772,7 @@ function workerRequest(endpoint, body) {
 function loadMasterGraph() {
   return fetch(WORKER_URL + '/read', { method: 'GET' })
     .then(function(r) { return r.ok ? r.json() : { nodes: [], edges: [] }; })
+    .then(repairGraph)
     .catch(function() { return { nodes: [], edges: [] }; });
 }
 
@@ -764,6 +810,7 @@ document.getElementById('btn-load-draft').addEventListener('click', function() {
     .then(function(r) { return r.ok ? r.json() : null; })
     .then(function(obj) {
       if (!obj) { toast('Der er ingen kladde fra spillerne.'); return; }
+      obj = repairGraph(obj);
       cy.elements().remove();
       cy.add(jsonToElements(obj));
       cy.fit(undefined, 60);

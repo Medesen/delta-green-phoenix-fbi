@@ -97,7 +97,11 @@ async function getFileContent(env, path) {
   if (resp.status === 404) return null;
   if (!resp.ok) throw new Error('GitHub GET failed: ' + resp.status);
   const data = await resp.json();
-  return JSON.parse(atob(data.content.replace(/\n/g, '')));
+  // GitHub hands the file over as base64 of its UTF-8 bytes. atob() alone
+  // gives one character per byte, which turns "æ", "ø" and "å" into
+  // gibberish, so the bytes are decoded as UTF-8 first.
+  const bytes = Uint8Array.from(atob(data.content.replace(/\n/g, '')), c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder('utf-8').decode(bytes));
 }
 
 async function readFile(env, path) {
