@@ -3,7 +3,7 @@
 ### Skilt og legitimation
 <!-- tags: #fbi, #equipment -->
 
-<a href="assets/miscellaneous/FBI_badge.jpg" target="_blank" rel="noopener"><img class="entry-picture" src="assets/miscellaneous/FBI_badge.jpg" alt="FBI-skilt og legitimationsmappe, 1997"></a>
+<a href="assets/objects/fbi-skilt.jpg" target="_blank" rel="noopener"><img class="entry-picture" src="assets/objects/fbi-skilt.jpg" alt="FBI-skilt og legitimationsmappe, 1997"></a>
 
 Hver agent har et skilt og en legitimationsmappe, i daglig tale »creds«. Skiltet sidder i bæltet eller ligger i jakkelommen.
 

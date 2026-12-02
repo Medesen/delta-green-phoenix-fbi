@@ -711,7 +711,8 @@ body {
 
 /* "Tilbage", above a summary or a transcription. It stays in view under the
    page's header while the text scrolls. */
-#log-back {
+#log-back,
+#media-back {
   position: sticky;
   top: 60px;
   z-index: 5;
@@ -720,6 +721,55 @@ body {
   padding: 12px 0 10px;
   border-bottom: 1px solid #2e2e2e;
   font-size: 0.9rem;
+}
+
+/* ── The picture view on Kort ──
+   A map shown in place of the list. It first fits the window; a click shows
+   it at full size in a box that can be dragged about. */
+#media-viewer p.viewer-hint {
+  font-size: 0.85rem;
+  color: #8a8a80;
+  font-style: italic;
+}
+
+#media-viewer p.viewer-notes {
+  margin-top: 14px;
+}
+
+#media-viewer .viewer-box {
+  border: 1px solid #2e2e2e;
+  border-radius: 3px;
+  background: #111;
+}
+
+#media-viewer .viewer-box.fit img {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: max(320px, calc(100vh - 260px));
+}
+
+#media-viewer .viewer-box.fit.zoomable img {
+  cursor: zoom-in;
+}
+
+#media-viewer .viewer-box.full {
+  overflow: auto;
+  height: max(320px, calc(100vh - 260px));
+  cursor: grab;
+}
+
+#media-viewer .viewer-box.full.dragging {
+  cursor: grabbing;
+}
+
+#media-viewer .viewer-box.full img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  user-select: none;
 }
 
 /* In a summary: the small arrow after a paragraph, which opens the

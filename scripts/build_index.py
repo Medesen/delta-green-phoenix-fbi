@@ -278,7 +278,14 @@ if os.path.exists(csv_path):
 
 
 # ── Media folders ────────────────────────────────────────────────────────────
-def scan_folder(folder, page_url):
+IMAGE_TYPES = ('.jpg', '.jpeg', '.png', '.gif', '.webp')
+
+
+def scan_folder(folder, page_url, view_root=None):
+    """One search result per file. view_root: the folder of a page that shows
+    pictures itself (Kort, Diverse, Handouts). A picture there leads to the
+    page's picture view, page.html?file=<path inside view_root>; any other file
+    leads to the file itself."""
     if not os.path.isdir(folder):
         return
     ignored = read_ignore(folder)
@@ -312,25 +319,32 @@ def scan_folder(folder, page_url):
         tags = parse_tags(row.get('tags', ''))
         all_tags.update(tags)
         rel = os.path.relpath(os.path.join(folder, fname), REPO_ROOT)
-        direct_url = quote(rel.replace(os.sep, '/'), safe='/')
+        url = quote(rel.replace(os.sep, '/'), safe='/')
+        if view_root and fname.lower().endswith(IMAGE_TYPES):
+            inside = os.path.relpath(os.path.join(folder, fname), view_root).replace(os.sep, '/')
+            url = page_url + '?file=' + quote(inside, safe='/')
         items.append({
             'type': 'media',
             'title': row.get('caption', fname),
-            'url': direct_url,
+            'url': url,
             'new_tab': True,
             'body': row.get('notes', ''),
             'tags': tags,
         })
 
     for d in sorted(subdirs):
-        scan_folder(os.path.join(folder, d), page_url)
+        scan_folder(os.path.join(folder, d), page_url, view_root)
 
 
-scan_folder(os.path.join(REPO_ROOT, 'assets', 'handouts'), 'handouts.html')
-scan_folder(os.path.join(REPO_ROOT, 'assets', 'maps'), 'maps.html')
-scan_folder(os.path.join(REPO_ROOT, 'assets', 'locations'), 'locations.html')
-scan_folder(os.path.join(REPO_ROOT, 'assets', 'objects'), 'objects.html')
-scan_folder(os.path.join(REPO_ROOT, 'assets', 'miscellaneous'), 'miscellaneous.html')
+def media_folder(name):
+    return os.path.join(REPO_ROOT, 'assets', name)
+
+
+scan_folder(media_folder('handouts'), 'handouts.html', media_folder('handouts'))
+scan_folder(media_folder('maps'), 'maps.html', media_folder('maps'))
+scan_folder(media_folder('locations'), 'locations.html')
+scan_folder(media_folder('objects'), 'objects.html')
+scan_folder(media_folder('miscellaneous'), 'miscellaneous.html', media_folder('miscellaneous'))
 
 
 # ── Steder, Genstande and Alfabetsuppe (one Markdown file each) ──────────────
