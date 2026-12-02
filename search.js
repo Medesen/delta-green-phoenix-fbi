@@ -11,7 +11,36 @@
         hit, and opens the transcription at that place with the words marked.
 
    A word that starts with # must be a whole tag: "#fbi" finds only what is
-   tagged #fbi. Several words narrow the search: each must match. */
+   tagged #fbi. Several words narrow the search: each must match.
+
+   A result opens in the same window. A page reached from the results gets
+   a bar at the top, "← Tilbage til søgningen", which leads back to them. A
+   page that shows its own "Tilbage" bar (a picture, a summary) hides this
+   one while its own is shown, and its own then leads back to the search. */
+// This file is loaded by every page of the website, so it also gives the
+// browser tab a name. The investigation board looks for a tab of that name
+// when "Åbn på hjemmesiden" is clicked, and uses it instead of opening a new
+// one (investigation/app.js).
+try { window.name = 'phoenix-fbi-site'; } catch (e) {}
+
+// "← Tilbage til søgningen" at the top of a page reached from the results.
+(function () {
+  var content = document.getElementById('content');
+  var here = window.location.pathname;
+  var base = here.replace(/[^\/]*$/, '');
+  var from;
+  try { from = new URL(document.referrer); } catch (e) { return; }
+  if (!content || from.origin !== window.location.origin || from.pathname !== base + 'search.html' ||
+      here === base + 'search.html') return;
+  var bar = document.createElement('div');
+  bar.id = 'search-back';
+  var a = document.createElement('a');
+  a.href = from.href;
+  a.textContent = '← Tilbage til søgningen';
+  bar.appendChild(a);
+  content.insertBefore(bar, content.firstChild);
+})();
+
 (function () {
   var INDEX_URL = 'search_index.json';
   var _index = null;
@@ -274,17 +303,11 @@
       // The transcription opens at this stretch, with the words marked.
       var phrase = lower(q).trim().replace(/\s+/g, ' ');
       a.href = item.url + '&find=' + encodeURIComponent(q);
-      a.target = '_blank';
-      a.rel = 'noopener';
       li.appendChild(a);
       li.appendChild(snippet(item.body, phrase));
       return li;
     }
     if (item.type === 'session' && item.name) a.textContent = item.title + ': ' + item.name.replace(/^Session \d+:\s*/, '');
-    if (item.new_tab) {
-      a.target = '_blank';
-      a.rel = 'noopener';
-    }
     li.appendChild(a);
     if (result.score === 1) {
       var note = document.createElement('span');

@@ -4,6 +4,7 @@
 var WORKER_URL      = 'https://dg-investigation-api.medesen.workers.dev';
 var SEARCH_INDEX_URL = 'https://medesen.github.io/delta-green-phoenix-fbi/search_index.json';
 var SITE_URL = 'https://medesen.github.io/delta-green-phoenix-fbi/';
+var SITE_WINDOW = 'phoenix-fbi-site';   // the name of the website's tab (search.js)
 var AUTOSAVE_KEY    = 'dg_investigation_autosave';
 var AUTOSAVE_MS     = 3 * 60 * 1000; // 3 minutes
 
@@ -309,11 +310,17 @@ function bindCyEvents() {
         { label: 'Slet',    action: function() { deleteNode(hitNode); }, danger: true },
         { label: 'Annuller', action: function() {} },
       ];
-      // A node with a link to the website: open its entry there in a new tab.
+      // A node with a link to the website: show its entry there. Every page
+      // of the website names its tab SITE_WINDOW (search.js). If such a tab
+      // is open, it shows the entry and comes to the front; if not, a new tab
+      // opens. Browsers only find a tab by name when the two tabs are
+      // related, which they are when the board was opened from the
+      // website's menu (its link has rel="opener" for that reason).
       var ref = hitNode.data('website_ref');
       if (ref) {
         nodeItems.unshift({ label: 'Åbn på hjemmesiden', action: function() {
-          window.open(/^https?:/.test(ref) ? ref : SITE_URL + ref, '_blank', 'noopener');
+          var site = window.open(/^https?:/.test(ref) ? ref : SITE_URL + ref, SITE_WINDOW);
+          if (site) site.focus();
         } });
       }
       showCtxMenu(x, y, nodeItems);

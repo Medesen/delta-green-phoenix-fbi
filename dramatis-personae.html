@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Persongalleri | Phoenix FBI - Violent Crime Squad</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
           <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
           <li><a href="miscellaneous.html">Diverse</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank" rel="opener">Efterforskningsgraf</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
@@ -44,7 +44,8 @@
   </div>
 
   <script src="autolink.js?v=1"></script>
-  <script src="search.js?v=5"></script>
+  <script src="search.js?v=7"></script>
+  <script src="viewer.js?v=1"></script>
   <script>
     var CSV_URL = 'https://raw.githubusercontent.com/Medesen/delta-green-phoenix-fbi/main/assets/dramatis_personae/dramatis_personae.csv';
 
@@ -103,16 +104,15 @@
       entry.className = 'person-entry';
       entry.id = nameToId(row.name);
 
-      // Thumbnail: a small picture beside the text. Clicking it opens the
-      // full picture in a new tab. People without a picture get an empty box,
-      // so that every text block starts at the same distance from the edge.
+      // Thumbnail: a small picture beside the text. Clicking it shows the
+      // full picture on this page (viewer.js). People without a picture get
+      // an empty box, so that every text block starts at the same distance
+      // from the edge.
       var thumb = document.createElement('div');
       thumb.className = 'person-thumb';
       if (row.portrait) {
         var link = document.createElement('a');
         link.href = row.portrait;
-        link.target = '_blank';
-        link.rel = 'noopener';
         link.title = 'Åbn billedet af ' + row.name;
         var img = document.createElement('img');
         img.src = row.portrait;
@@ -193,7 +193,11 @@
       if (!target) return;
       var group = target.closest('details');
       if (group) group.open = true;
-      var top = target.getBoundingClientRect().top + window.scrollY - 70;
+      // Room for the page's header, and for the bar back to the search
+      // (search.js), which stays at the top of the window.
+      var bar = document.getElementById('search-back');
+      var room = 70 + (bar && bar.offsetParent ? bar.offsetHeight : 0);
+      var top = target.getBoundingClientRect().top + window.scrollY - room;
       window.scrollTo({ top: top, behavior: 'smooth' });
     }
 
@@ -225,6 +229,9 @@
         document.getElementById('dp-container').innerHTML =
           '<p style="color:#888">Persongalleriet kunne ikke hentes. Prøv at genindlæse siden.</p>';
       });
+
+    // A click on a portrait shows it on this page, with "Tilbage".
+    Viewer.initPictureView(document.getElementById('dp-container'));
   </script>
 
 </body>

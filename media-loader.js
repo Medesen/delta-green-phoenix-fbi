@@ -8,16 +8,14 @@
      3. its other files (pictures, PDFs, sound), one row each, with the
         caption from the folder's metadata.csv.
 
-   A page can ask for a picture view:
+   A page can ask for a view:
        initMediaSection('assets/maps', element, { viewer: true, noun: 'kortet' })
-   A click on a picture then shows it on the same page, in place of the list,
-   with "← Tilbage" above it. The address says which picture is shown, as a
-   path inside the page's folder: maps.html?file=Arizona/Arizona_map.jpg.
-   The picture first fits the window; a click shows it at full size around
-   the spot clicked, the mouse drags it about, and a click fits it again.
-   The picture is fetched from the site itself, not from GitHub's file
-   server, which hands very large files to the browser as a download.
-   Kort uses the view; Handouts and Diverse do not (yet). */
+   A click on a picture or a PDF then shows it on the same page, in place of
+   the list, with "← Tilbage" above it. The address says which file is
+   shown, as a path inside the page's folder:
+   maps.html?file=Arizona/Arizona_map.jpg. How a picture or a PDF is shown
+   is in viewer.js, which the page must load first. Kort, Diverse and
+   Handouts all use the view. */
 (function () {
   var REPO = 'Medesen/delta-green-phoenix-fbi';
   var RAW  = 'https://raw.githubusercontent.com/' + REPO + '/main/';
@@ -176,7 +174,7 @@
       var cap = document.createElement('div');
       cap.className = 'media-caption';
       var a = document.createElement('a');
-      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      pointTo(a);
       a.textContent = caption;
       cap.appendChild(a);
       var note = document.createElement('span');
@@ -207,20 +205,18 @@
     return wrap;
   }
 
+  // A Markdown file written out in full. A link to another website opens
+  // in a new tab, a link within the site in the same one.
   function renderMarkdownSection(htmlContent) {
     var wrap = document.createElement('div');
     wrap.className = 'media-section';
     wrap.innerHTML = htmlContent;
-    wrap.querySelectorAll('a').forEach(function (a) {
-      a.target = '_blank'; a.rel = 'noopener';
+    wrap.querySelectorAll('a[href]').forEach(function (a) {
+      if (/^https?:$/.test(a.protocol) && a.host !== window.location.host) {
+        a.target = '_blank'; a.rel = 'noopener';
+      }
     });
     return wrap;
-  }
-
-  // A path inside a folder, written out for a web address: each part
-  // encoded, the slashes kept.
-  function encodePath(path) {
-    return path.split('/').map(encodeURIComponent).join('/');
   }
 
   window.initMediaSection = function (rootFolder, containerEl, options) {
@@ -302,7 +298,8 @@
             mediaFiles.forEach(function (file) {
               var meta = metaMap[file.name] || {};
               var href = null;
-              if (viewer && fileType(file.name) === 'image') {
+              var kind = fileType(file.name);
+              if (viewer && (kind === 'image' || kind === 'pdf')) {
                 href = address(relative(folder + '/' + file.name));
               }
               var item = renderMediaItem(file.name, meta, folder, href);
@@ -399,7 +396,7 @@
       if (a === backLink) {
         e.preventDefault();
         var state = window.history.state;
-        if (state && state.inPage) window.history.back();
+        if ((state && state.inPage) || Viewer.cameFromSite()) window.history.back();
         else go('');
         return;
       }
@@ -467,6 +464,7 @@
       lastShown = file;
       containerEl.hidden = true;
       backBar.hidden = false;
+      backLink.textContent = (state && state.inPage) ? '← Tilbage' : Viewer.backLabel();
       viewEl.hidden = false;
       viewEl.innerHTML = '<p>Indlæser…</p>';
       setHeading(file.split('/').pop());
@@ -475,115 +473,25 @@
       var folder = rootFolder + '/' + file.split('/').slice(0, -1).join('/');
       folder = folder.replace(/\/$/, '');
       var name = file.split('/').pop();
-      if (fileType(name) !== 'image') {
-        viewEl.innerHTML = '<p style="color:#888">Linket peger ikke på et billede.</p>';
+      var kind = fileType(name);
+      if (kind !== 'image' && kind !== 'pdf') {
+        viewEl.innerHTML = '<p style="color:#888">Linket peger ikke på et billede eller en PDF.</p>';
         return;
       }
       fetchMeta(folder).then(function (metaMap) {
         if (mine !== drawing) return;
-        showPicture(folder, name, metaMap[name] || {});
-        if (wasAt) window.scrollTo(0, wasAt);
-      });
-    }
-
-    function showPicture(folder, name, meta) {
-      var caption = meta.caption || name;
-      setHeading(caption);
-      viewEl.innerHTML = '';
-
-      var hint = document.createElement('p');
-      hint.className = 'viewer-hint';
-      viewEl.appendChild(hint);
-
-      var box = document.createElement('div');
-      box.className = 'viewer-box fit';
-      var img = document.createElement('img');
-      img.alt = caption;
-      img.draggable = false;
-      box.appendChild(img);
-      viewEl.appendChild(box);
-
-      // The note goes under the picture, so that the picture fits the window.
-      if (meta.notes) {
-        var notes = document.createElement('p');
-        notes.className = 'viewer-notes';
-        notes.textContent = meta.notes;
-        viewEl.appendChild(notes);
-      }
-
-      var full = encodePath(folder) + '/' + encodeURIComponent(name);
-      if (meta.thumb) {
-        // A large picture shows its small preview first.
-        img.src = encodePath(folder) + '/' + encodeURIComponent(meta.thumb);
-        hint.textContent = 'Henter ' + noun + ' i fuld størrelse…';
-        var big = new Image();
-        big.onload = function () { img.src = full; ready(); };
-        big.onerror = failed;
-        big.src = full;
-      } else {
-        img.onload = ready;
-        img.onerror = failed;
-        img.src = full;
-      }
-
-      function failed() {
-        hint.textContent = '';
-        box.innerHTML = '<p style="color:#888; padding: 12px">Billedet kunne ikke hentes. Prøv at genindlæse siden.</p>';
-      }
-
-      // Once the whole picture is in: if it is larger than the window shows
-      // it, a click shows it at full size.
-      function ready() {
-        img.onload = null;
-        var bigger = img.naturalWidth > img.clientWidth + 1 || img.naturalHeight > img.clientHeight + 1;
-        if (!bigger) { hint.textContent = ''; return; }
-        box.classList.add('zoomable');
-        hint.textContent = 'Klik på ' + noun + ' for at se det i fuld størrelse. Træk så med musen for at flytte rundt, og klik igen for at se hele ' + noun + '.';
-        zoom(box, img);
-      }
-    }
-
-    // Fit to the window, or full size in a box that can be dragged about.
-    function zoom(box, img) {
-      var drag = null;
-      var dragged = false;
-
-      box.addEventListener('click', function (e) {
-        if (dragged) { dragged = false; return; }
-        if (box.classList.contains('fit')) {
-          var rect = img.getBoundingClientRect();
-          var fx = (e.clientX - rect.left) / rect.width;
-          var fy = (e.clientY - rect.top) / rect.height;
-          box.classList.remove('fit');
-          box.classList.add('full');
-          box.scrollLeft = fx * img.naturalWidth - box.clientWidth / 2;
-          box.scrollTop = fy * img.naturalHeight - box.clientHeight / 2;
-          var r = box.getBoundingClientRect();
-          if (r.bottom > window.innerHeight || r.top < 60) box.scrollIntoView({ block: 'end' });
+        var meta = metaMap[name] || {};
+        var caption = meta.caption || name;
+        setHeading(caption);
+        viewEl.innerHTML = '';
+        if (kind === 'image') {
+          Viewer.showPicture(viewEl, { src: folder + '/' + name,
+            thumb: meta.thumb ? folder + '/' + meta.thumb : '',
+            caption: caption, notes: meta.notes, noun: noun });
         } else {
-          box.classList.remove('full');
-          box.classList.add('fit');
+          Viewer.showPdf(viewEl, { src: folder + '/' + name, title: caption, notes: meta.notes });
         }
-      });
-
-      box.addEventListener('mousedown', function (e) {
-        dragged = false;
-        if (e.button !== 0 || !box.classList.contains('full')) return;
-        drag = { x: e.clientX, y: e.clientY, left: box.scrollLeft, top: box.scrollTop };
-        box.classList.add('dragging');
-        e.preventDefault();
-      });
-      window.addEventListener('mousemove', function (e) {
-        if (!drag) return;
-        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 4) dragged = true;
-        box.scrollLeft = drag.left - dx;
-        box.scrollTop = drag.top - dy;
-      });
-      window.addEventListener('mouseup', function () {
-        if (!drag) return;
-        drag = null;
-        box.classList.remove('dragging');
+        if (wasAt) window.scrollTo(0, wasAt);
       });
     }
 

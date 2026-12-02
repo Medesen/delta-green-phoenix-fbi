@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Phoenix FBI - Violent Crime Squad</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
           <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
           <li><a href="miscellaneous.html">Diverse</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank" rel="opener">Efterforskningsgraf</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
@@ -45,16 +45,20 @@
 
   <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
   <script src="autolink.js?v=1"></script>
-  <script src="search.js?v=5"></script>
+  <script src="search.js?v=7"></script>
   <script>
     fetch('https://raw.githubusercontent.com/Medesen/delta-green-phoenix-fbi/main/content/home.md')
       .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(text => {
         const div = document.getElementById('content-body');
         div.innerHTML = marked.parse(text);
-        div.querySelectorAll('a').forEach(a => {
-          a.target = '_blank';
-          a.rel = 'noopener';
+        // A link to another website opens in a new tab; a link within the
+        // site opens in the same one.
+        div.querySelectorAll('a[href]').forEach(a => {
+          if (/^https?:$/.test(a.protocol) && a.host !== window.location.host) {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
         });
         // Names with an entry of their own become links to it.
         if (window.autolink) window.autolink(div, '');

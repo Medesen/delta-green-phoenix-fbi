@@ -38,7 +38,11 @@
     if (!target) return;
     var group = target.closest('details');
     if (group) group.open = true;
-    var top = target.getBoundingClientRect().top + window.scrollY - 70;
+    // Room for the page's header, and for the bar back to the search
+    // (search.js), which stays at the top of the window.
+    var bar = document.getElementById('search-back');
+    var room = 70 + (bar && bar.offsetParent ? bar.offsetHeight : 0);
+    var top = target.getBoundingClientRect().top + window.scrollY - room;
     window.scrollTo({ top: top, behavior: 'smooth' });
   }
 
@@ -114,13 +118,20 @@
           if (tags) b.appendChild(tags);
         });
 
-        container.querySelectorAll('a').forEach(function (a) {
-          a.target = '_blank';
-          a.rel = 'noopener';
+        // A link to another website opens in a new tab; a link within the
+        // site opens in the same one. A picture in an entry is a link within
+        // the site: on Genstande and Steder, viewer.js shows it on the page.
+        container.querySelectorAll('a[href]').forEach(function (a) {
+          if (/^https?:$/.test(a.protocol) && a.host !== window.location.host) {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          } else {
+            a.removeAttribute('target');
+            a.removeAttribute('rel');
+          }
         });
 
-        // Links to other entries. An entry does not link to itself. This
-        // runs after the loop above, so these links open in the same tab.
+        // Links to other entries. An entry does not link to itself.
         if (window.autolink) {
           boxes.forEach(function (b) {
             // A heading such as "Bureau of Indian Affairs (BIA)": the entry

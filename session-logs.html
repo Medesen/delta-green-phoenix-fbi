@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sessions | Phoenix FBI - Violent Crime Squad</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
           <li><a href="sourcebooks.html">Sourcebooks</a></li>
           <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
           <li><a href="miscellaneous.html">Diverse</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank" rel="opener">Efterforskningsgraf</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
@@ -47,7 +47,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/marked@4/marked.min.js"></script>
   <script src="autolink.js?v=1"></script>
-  <script src="search.js?v=5"></script>
+  <script src="search.js?v=7"></script>
+  <script src="viewer.js?v=1"></script>
   <script>
     /* Sessions: the list of sessions, and what a session holds.
 
@@ -60,10 +61,13 @@
              &part=faelles      which transcription to unfold
              &t=01:15:15        the turn to show, by its time in the recording
              &find=Hendricks    words to mark in the text (the search page adds this)
+         session-logs.html?session=01&view=billede&picture=assets/session_logs/images/x.png
+                                                            a picture from the summary
 
        Moving between the views does not load a new page. "Tilbage" goes one
        step back: from a summary or a transcription to the list, and from a
-       transcription that was opened from the summary back to the summary.
+       transcription or a picture that was opened from the summary back to
+       the summary. A picture is shown as on Kort (viewer.js).
 
        The files:
          assets/session_logs/01_session_log_2026-11-28.md    the summary
@@ -130,7 +134,8 @@
       var t = p.get('t') || '';
       return {
         session: (p.get('session') || '').replace(/[^0-9]/g, ''),
-        view: (view === 'referat' || view === 'transkription') ? view : '',
+        view: (view === 'referat' || view === 'transkription' || view === 'billede') ? view : '',
+        picture: Viewer.isPicture(p.get('picture') || '') ? p.get('picture') : '',
         part: (p.get('part') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''),
         t: /^\d{1,2}:\d{2}:\d{2}$/.test(t) ? t : '',
         find: (p.get('find') || '').trim()
@@ -139,10 +144,10 @@
 
     function address(route) {
       var p = new URLSearchParams();
-      ['session', 'view', 'part', 't', 'find'].forEach(function (key) {
+      ['session', 'view', 'part', 't', 'find', 'picture'].forEach(function (key) {
         if (route[key]) p.set(key, route[key]);
       });
-      var q = p.toString().replace(/%3A/g, ':');
+      var q = p.toString().replace(/%3A/g, ':').replace(/%2F/g, '/');
       return 'session-logs.html' + (q ? '?' + q : '');
     }
 
@@ -245,8 +250,13 @@
     function goBack() {
       var state = window.history.state;
       if (state && state.inPage) { window.history.back(); return; }
-      // The view was opened directly, from a search or a saved address.
-      go({ session: routeOf(window.location.search).session });
+      // Reached from another page of the site: back there.
+      if (Viewer.cameFromSite()) { window.history.back(); return; }
+      // Opened directly, from a saved address: a picture goes to its
+      // summary, anything else to the list.
+      var route = routeOf(window.location.search);
+      if (route.view === 'billede') go({ session: route.session, view: 'referat' });
+      else go({ session: route.session });
     }
 
     window.addEventListener('popstate', function () { render(true); });
@@ -254,8 +264,16 @@
     // A link to one of the page's own views changes the view in place.
     document.getElementById('content').addEventListener('click', function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest ? e.target.closest('a.in-page') : null;
+      var a = e.target.closest ? e.target.closest('a') : null;
       if (!a) return;
+      // A picture in a summary: shown on this page.
+      var picture = bodyEl.contains(a) ? Viewer.pictureOf(a) : '';
+      if (picture) {
+        e.preventDefault();
+        go({ session: routeOf(window.location.search).session, view: 'billede', picture: picture });
+        return;
+      }
+      if (!a.classList.contains('in-page')) return;
       e.preventDefault();
       if (a === backA) goBack();
       else go(routeOf(new URL(a.href, window.location.href).search));
@@ -285,8 +303,10 @@
       backEl.hidden = false;
       setHeading(views[key].title);
       var state = window.history.state;
-      var toSummary = state && state.inPage && state.from === 'referat' && key.indexOf('transkription:') === 0;
-      backA.textContent = toSummary ? '← Tilbage til referatet' : '← Tilbage';
+      var toSummary = state && state.inPage && state.from === 'referat' &&
+                      (key.indexOf('transkription:') === 0 || key.indexOf('billede:') === 0);
+      backA.textContent = toSummary ? '← Tilbage til referatet'
+                        : (state && state.inPage) ? '← Tilbage' : Viewer.backLabel();
     }
 
     function showMessage(title, text) {
@@ -358,7 +378,7 @@
         var part = name.toLowerCase().replace(/[^a-z0-9-]/g, '');
         var href = address({ session: number, view: 'transkription', part: part, t: time });
         var title = (name ? name + 's transkription' : 'Transkriptionen') + ', ' + time + ' inde i optagelsen';
-        return '<a class="time-link in-page" href="' + escapeHtml(href) + '" title="' + escapeHtml(title) + '">↗' +
+        return '<a class="time-link in-page' + (name ? ' named' : '') + '" href="' + escapeHtml(href) + '" title="' + escapeHtml(title) + '">↗' +
                (name ? ' ' + escapeHtml(name) : '') + '</a>';
       });
     }
@@ -372,8 +392,8 @@
         if (el.querySelector('a.time-link')) {
           var note = document.createElement('p');
           note.className = 'transcript-note';
-          note.textContent = 'En lille pil (↗) efter et afsnit åbner transkriptionen på det sted. ' +
-                             'Står der et navn ved pilen, er det den agents egen transkription.';
+          note.textContent = 'En lille pil (↗) efter et afsnit åbner transkriptionen på det sted.' +
+            (el.querySelector('a.time-link.named') ? ' Står der et navn ved pilen, er det den agents egen transkription.' : '');
           el.insertBefore(note, el.firstChild);
         }
         // The session's tags, in a row under the title.
@@ -381,7 +401,44 @@
         if (tags) el.insertBefore(tags, el.firstChild);
         // Names with an entry of their own become links to it.
         if (window.autolink) window.autolink(el, '');
+        // Links to other websites open in a new tab.
+        Viewer.markLinks(el);
+        // A picture that is not a link (a portrait) becomes one, so that a
+        // click shows it large, like the sketch.
+        el.querySelectorAll('img').forEach(function (img) {
+          if (img.closest('a')) return;
+          var src = img.getAttribute('src') || '';
+          if (!Viewer.isPicture(src)) return;
+          var a = document.createElement('a');
+          a.href = src;
+          a.className = 'picture-link';
+          img.parentNode.insertBefore(a, img);
+          a.appendChild(img);
+        });
         return { el: el, title: parsed.meta.title || session.label };
+      });
+    }
+
+    // ── View: a picture from a summary ──────────────────────────────────────
+    // The heading is the picture's description in the summary (its alt
+    // text), so the summary is fetched too if it is not here yet.
+    function makePicture(session, path) {
+      var key = 'referat:' + session.number;
+      var summary = views[key] ? Promise.resolve(views[key]) : makeSummary(session).then(function (view) {
+        if (!views[key]) { add(key, view); view.el.hidden = true; }
+        return views[key];
+      });
+      return summary.then(function (sv) {
+        var name = path.split('/').pop();
+        var alt = '';
+        sv.el.querySelectorAll('a[href]').forEach(function (a) {
+          if (alt || Viewer.pictureOf(a) !== path) return;
+          var img = a.querySelector('img');
+          alt = (img && img.alt) || '';
+        });
+        var el = document.createElement('div');
+        Viewer.showPicture(el, { src: path, caption: alt || name, noun: 'billedet' });
+        return { el: el, title: alt || name };
       });
     }
 
@@ -442,6 +499,7 @@
         }
         var text = document.createElement('div');
         text.innerHTML = marked.parse(t.parsed.body);
+        Viewer.markLinks(text);
         dressTurns(text);
         body.appendChild(text);
         group.appendChild(body);
@@ -602,9 +660,15 @@
           showMessage('Ingen session valgt', 'Linket peger ikke på nogen session.');
           return;
         }
-        var key = route.view + ':' + session.number;
+        if (route.view === 'billede' && !route.picture) {
+          showMessage('Intet billede', 'Linket peger ikke på et billede.');
+          return;
+        }
+        var key = route.view === 'billede' ? 'billede:' + route.picture : route.view + ':' + session.number;
         var made = views[key] ? Promise.resolve(views[key])
-                 : (route.view === 'referat' ? makeSummary(session) : makeTranscripts(session));
+                 : route.view === 'referat' ? makeSummary(session)
+                 : route.view === 'billede' ? makePicture(session, route.picture)
+                 : makeTranscripts(session);
         return made.then(function (view) {
           if (mine !== drawing) return;
           if (views[key] !== view) add(key, view);

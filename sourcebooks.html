@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sourcebooks | Phoenix FBI - Violent Crime Squad</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
           <li><a href="sourcebooks.html" class="active">Sourcebooks</a></li>
           <li><a href="alfabetsuppe.html">Alfabetsuppe</a></li>
           <li><a href="miscellaneous.html">Diverse</a></li>
-          <li><a href="https://dg-investigation.pages.dev/" target="_blank">Efterforskningsgraf</a></li>
+          <li><a href="https://dg-investigation.pages.dev/" target="_blank" rel="opener">Efterforskningsgraf</a></li>
         </ul>
       </nav>
       <hr class="sidebar-divider">
@@ -91,7 +91,153 @@
     </div>
   </div>
 
-  <script src="search.js?v=5"></script>
+  <script src="search.js?v=7"></script>
+  <script src="viewer.js?v=1"></script>
+  <script>
+    /* A sourcebook opens on this page, in place of the list, with "← Tilbage"
+       above it. The address says which book is open:
+           sourcebooks.html?book=Forensics_for_FBI_Agents.pdf
+       Only a book in the list above can be opened; its title is the link's
+       text.
+
+       How the PDF is shown is in viewer.js: in a frame on a computer, where
+       the browser's own PDF reader gives page numbers, zoom and search, and
+       with a button, "Åbn PDF'en", on a telephone or tablet, which mostly
+       cannot show a PDF inside a page.
+
+       "Tilbage" and the browser's back button return to the list, at the
+       place the reader left it. */
+    (function () {
+      var FOLDER = 'assets/sourcebooks/';
+      var content = document.getElementById('content');
+      var h2 = content.querySelector('h2');
+      var pageHeading = h2.textContent;
+      var pageTitle = document.title;
+      var site = pageTitle.slice(pageTitle.indexOf(' | ') + 3);
+
+      // Everything on the page below the heading is the list.
+      var list = document.createElement('div');
+      list.id = 'book-list';
+      while (h2.nextSibling) list.appendChild(h2.nextSibling);
+      content.appendChild(list);
+
+      var backBar = document.createElement('div');
+      backBar.id = 'book-back';
+      backBar.hidden = true;
+      var backLink = document.createElement('a');
+      backLink.href = 'sourcebooks.html';
+      backLink.textContent = '← Tilbage';
+      backBar.appendChild(backLink);
+      content.insertBefore(backBar, h2);
+
+      var view = document.createElement('div');
+      view.id = 'book-view';
+      view.hidden = true;
+      content.appendChild(view);
+
+      // The books in the list: file name -> title.
+      var books = {};
+      list.querySelectorAll('a[href]').forEach(function (a) {
+        var href = a.getAttribute('href');
+        if (href.indexOf(FOLDER) !== 0 || !/\.pdf$/i.test(href)) return;
+        var file = decodeURIComponent(href.slice(FOLDER.length));
+        books[file] = a.textContent;
+        a.href = address(file);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.classList.add('in-page');
+      });
+
+      function address(file) {
+        return 'sourcebooks.html' + (file ? '?book=' + encodeURIComponent(file) : '');
+      }
+
+      function wantedBook() {
+        return new URLSearchParams(window.location.search).get('book') || '';
+      }
+
+      // Where the reader is, kept with each step in the browser's history.
+      if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+      function remember() {
+        var state = window.history.state || {};
+        state.y = window.scrollY;
+        try { window.history.replaceState(state, ''); } catch (e) {}
+      }
+      var scrolled = null;
+      window.addEventListener('scroll', function () {
+        window.clearTimeout(scrolled);
+        scrolled = window.setTimeout(remember, 200);
+      });
+      window.addEventListener('pagehide', remember);
+
+      function go(file) {
+        window.clearTimeout(scrolled);
+        remember();
+        window.history.pushState({ inPage: true }, '', address(file));
+        render(false);
+      }
+
+      content.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest ? e.target.closest('a') : null;
+        if (!a) return;
+        if (a === backLink) {
+          e.preventDefault();
+          var state = window.history.state;
+          if ((state && state.inPage) || Viewer.cameFromSite()) window.history.back();
+          else go('');
+          return;
+        }
+        if (!a.classList.contains('in-page')) return;
+        e.preventDefault();
+        go(new URLSearchParams(new URL(a.href, window.location.href).search).get('book') || '');
+      });
+
+      window.addEventListener('popstate', function () { render(true); });
+
+      function setHeading(text) {
+        h2.textContent = text;
+        document.title = text + ' | ' + site;
+      }
+
+      function render(restore) {
+        window.clearTimeout(scrolled);
+        var state = window.history.state;
+        var wasAt = (restore && state && typeof state.y === 'number') ? state.y : null;
+        var file = wantedBook();
+
+        if (!file) {
+          setHeading(pageHeading);
+          view.hidden = true;
+          view.innerHTML = '';
+          backBar.hidden = true;
+          list.hidden = false;
+          window.scrollTo(0, wasAt || 0);
+          return;
+        }
+
+        list.hidden = true;
+        backBar.hidden = false;
+        view.hidden = false;
+        view.innerHTML = '';
+        window.scrollTo(0, wasAt || 0);
+
+        if (!Object.prototype.hasOwnProperty.call(books, file)) {
+          setHeading('Ingen sourcebook valgt');
+          var none = document.createElement('p');
+          none.style.color = '#888';
+          none.textContent = 'Linket peger ikke på nogen af sourcebooks på listen.';
+          view.appendChild(none);
+          return;
+        }
+
+        setHeading(books[file]);
+        Viewer.showPdf(view, { src: FOLDER + file, title: books[file] });
+      }
+
+      render(true);
+    })();
+  </script>
 
 </body>
 </html>

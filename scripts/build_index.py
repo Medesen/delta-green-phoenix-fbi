@@ -281,11 +281,18 @@ if os.path.exists(csv_path):
 IMAGE_TYPES = ('.jpg', '.jpeg', '.png', '.gif', '.webp')
 
 
-def scan_folder(folder, page_url, view_root=None):
-    """One search result per file. view_root: the folder of a page that shows
-    pictures itself (Kort, Diverse, Handouts). A picture there leads to the
-    page's picture view, page.html?file=<path inside view_root>; any other file
-    leads to the file itself."""
+def scan_folder(folder, page_url, view_root=None, picture_page=False):
+    """One search result per file.
+
+    view_root: the folder of a page that shows its files itself (Kort,
+    Diverse, Handouts). A picture or a PDF there leads to the page's view,
+    page.html?file=<path inside view_root>.
+    picture_page: the folder's pictures stand in the text of page_url
+    (Genstande), which shows a picture at page.html?picture=<path in the site>.
+
+    Such a result opens in the same tab, like a click on the page itself;
+    "Tilbage" there returns to the search. Any other file leads to the file
+    itself, in a new tab."""
     if not os.path.isdir(folder):
         return
     ignored = read_ignore(folder)
@@ -318,22 +325,27 @@ def scan_folder(folder, page_url, view_root=None):
         row = meta_map.get(fname, {})
         tags = parse_tags(row.get('tags', ''))
         all_tags.update(tags)
-        rel = os.path.relpath(os.path.join(folder, fname), REPO_ROOT)
-        url = quote(rel.replace(os.sep, '/'), safe='/')
-        if view_root and fname.lower().endswith(IMAGE_TYPES):
+        rel = os.path.relpath(os.path.join(folder, fname), REPO_ROOT).replace(os.sep, '/')
+        url = quote(rel, safe='/')
+        new_tab = True
+        if view_root and fname.lower().endswith(IMAGE_TYPES + ('.pdf',)):
             inside = os.path.relpath(os.path.join(folder, fname), view_root).replace(os.sep, '/')
             url = page_url + '?file=' + quote(inside, safe='/')
+            new_tab = False
+        elif picture_page and fname.lower().endswith(IMAGE_TYPES):
+            url = page_url + '?picture=' + quote(rel, safe='/')
+            new_tab = False
         items.append({
             'type': 'media',
             'title': row.get('caption', fname),
             'url': url,
-            'new_tab': True,
+            'new_tab': new_tab,
             'body': row.get('notes', ''),
             'tags': tags,
         })
 
     for d in sorted(subdirs):
-        scan_folder(os.path.join(folder, d), page_url, view_root)
+        scan_folder(os.path.join(folder, d), page_url, view_root, picture_page)
 
 
 def media_folder(name):
@@ -343,7 +355,7 @@ def media_folder(name):
 scan_folder(media_folder('handouts'), 'handouts.html', media_folder('handouts'))
 scan_folder(media_folder('maps'), 'maps.html', media_folder('maps'))
 scan_folder(media_folder('locations'), 'locations.html')
-scan_folder(media_folder('objects'), 'objects.html')
+scan_folder(media_folder('objects'), 'objects.html', picture_page=True)
 scan_folder(media_folder('miscellaneous'), 'miscellaneous.html', media_folder('miscellaneous'))
 
 

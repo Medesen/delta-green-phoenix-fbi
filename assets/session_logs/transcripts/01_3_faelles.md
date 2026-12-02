@@ -942,7 +942,7 @@ Hvis hun er blevet trukket, og hvis håret decideret er blevet bredt ud... men d
 
 **[02:22:30] Roberta:** Jeg vil bare være sikker på, om det betyder noget. Det var noget med, at det var godt, når man slog under, og dårligt, når man slog over. Jeg kan bare ikke huske, om det var i noget Call-agtigt eller i noget andet.
 
-**[02:22:54] GM:** Der var faktisk et eller andet med to ens i det, vi spillede med Tobias. Var der ikke?
+**[02:22:54] GM:** Der var faktisk et eller andet med to ens i det, vi spillede med T..ias. Var der ikke?
 
 **[02:23:02] Roberta:** Yes, OK. Men vi skal selvfølgelig have alt med fra gerningsstedet. Alt. Vi graver simpelthen bare det hele op i ét stort keglesnit og hejser det op med et rumskib.
 
